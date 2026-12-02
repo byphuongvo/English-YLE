@@ -281,19 +281,29 @@ function loginView(){
   return el('div',{class:'login'},[el('h1',{text:'Bảng điều khiển giáo viên'}),el('p',{class:'muted',text:'Chỉnh bài học, chấm bài và dạy trực tiếp cùng lớp.'}),f]);
 }
 function logout(){S.user=null;try{sessionStorage.removeItem('dd-sess')}catch(e){}stopPoll();render()}
+function safeApi(p){
+  return api(p).catch(function(e){return {ok:false,error:'Không kết nối được ('+(e&&e.message||'lỗi mạng')+').',net:true}});
+}
+function loadContentNow(){
+  return safeApi({action:'lr_content'}).then(function(r){
+    if(r&&r.ok){S.content.ver=r.ver||0;S.content.weeks=r.weeks||{};S.content.practice=r.practice||null;S.backendOk=true;S.bootErr=''}
+    else{S.backendOk=false;S.bootErr=(r&&r.error)||'Máy chủ không trả lời đúng định dạng.'}
+    return S.backendOk;
+  });
+}
 function boot(){
-  Promise.all([api({action:'lr_content'}),api({action:'lr_live_get'}),api({action:'lr_list'}),api({action:'lr_content_get'})]).then(function(r){
-    S.content={ver:0,weeks:{},fc:{},games:{}};
-    if(r[0]&&r[0].ok){S.content.ver=r[0].ver||0;S.content.weeks=r[0].weeks||{};S.content.practice=r[0].practice||null}
-    S.hasKV=!!(r[3]&&r[3].ok);
-    if(S.hasKV){var kv=r[3].content||{};S.content.fc=kv.fc||{};S.content.games=kv.games||{}}
-    S.hasLive=!!(r[1]&&r[1].ok);
-    if(S.hasLive){S.live=r[1].live;S.skew=(r[1].now||Date.now())-Date.now()}
-    if(r[2]&&r[2].ok){S.cls=r[2].students}
-    S.backendOk=!!(r[0]&&r[0].ok);
+  S.content={ver:0,weeks:{},fc:{},games:{}};
+  loadContentNow().then(function(){
+    return Promise.all([safeApi({action:'lr_live_get'}),safeApi({action:'lr_list'}),safeApi({action:'lr_content_get'})]);
+  }).then(function(r){
+    S.hasKV=!!(r[2]&&r[2].ok);
+    if(S.hasKV){var kv=r[2].content||{};S.content.fc=kv.fc||{};S.content.games=kv.games||{}}
+    S.hasLive=!!(r[0]&&r[0].ok);
+    if(S.hasLive){S.live=r[0].live;S.skew=(r[0].now||Date.now())-Date.now()}
+    if(r[1]&&r[1].ok){S.cls=r[1].students}
     if((S.tab==='live'&&!S.hasLive)||((S.tab==='fc'||S.tab==='games')&&!S.hasKV)){S.tab='content'}
     render();if(S.hasLive){startPoll()}
-  }).catch(function(){S.backendOk=false;render()});
+  }).catch(function(e){S.backendOk=false;S.bootErr=String(e&&e.message||e);render()});
 }
 
 /* ---------------- tab: lớp học trực tiếp ---------------- */
@@ -1002,7 +1012,7 @@ function contentView(body){
       el('div',{id:'pvbody',class:'pvbody'})]);
   }
   if(S.pvAns==null){S.pvAns=true}
-  if(S.backendOk===false){body.appendChild(el('div',{class:'note bad',style:'margin-bottom:12px',text:'Chưa tải được nội dung từ Apps Script nên chưa lưu được. Kiểm tra địa chỉ Web App rồi tải lại trang.'}))}
+  if(S.backendOk===false){body.appendChild(el('div',{class:'note bad row',style:'margin-bottom:12px'},[el('span',{text:'Chưa tải được nội dung đã lưu từ Apps Script nên chưa lưu được. Lý do: '+(S.bootErr||'không rõ')+' '}),el('button',{class:'btn ghost sm',type:'button',text:'Thử tải lại',onclick:function(){loadContentNow().then(function(ok){if(ok){S.cur=S.cur;toast('Đã tải nội dung.')}render()})}})]))}
   body.appendChild(el('div',{class:'cwrap3'+(pv?'':' nopv')},[tree,main,pv]));
   if(pv){pvRefresh()}
 }
