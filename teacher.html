@@ -628,6 +628,39 @@ function deleteDay(wid,sid){
     w.sections=w.sections.filter(function(s){return s.id!==sid});w.days=w.days.filter(function(x){return x.s!==sid});
   },'Đã xóa ngày học.').then(function(ok){if(ok){S.cur={w:wid,sid:null,draft:null,open:{}};render()}});
 }
+/* ---- nhập các tuần học soạn sẵn từ file JSON ({"weeks":[...]}) ---- */
+function importWeeks(){
+  if(!leave()){return}
+  var inp=el('input',{type:'file',accept:'.json,application/json'});
+  inp.addEventListener('change',function(){
+    var f=inp.files&&inp.files[0];if(!f){return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var data;try{data=JSON.parse(rd.result)}catch(e){alert('File không đọc được: không phải JSON hợp lệ.');return}
+      var list=Array.isArray(data)?data:(data&&data.weeks);
+      if(!Array.isArray(list)||!list.length){alert('File không có tuần nào. Cần dạng {"weeks":[...]}.');return}
+      var bad=list.filter(function(w){return !w||!parseInt(w.id,10)||!Array.isArray(w.sections)||!w.sections.length});
+      if(bad.length){alert('Có tuần thiếu số tuần (id) hoặc ngày học (sections). Hãy kiểm tra file.');return}
+      var have=effWeeks().map(function(w){return w.id});
+      var dup=list.filter(function(w){return have.indexOf(parseInt(w.id,10))>=0&&((S.content.weeks||{})[w.id]||SEED.weeks.some(function(x){return x.id===parseInt(w.id,10)}))});
+      var msg='Nhập '+list.length+' tuần ('+list.map(function(w){return 'Tuần '+w.id}).join(', ')+') và lưu cho học sinh?';
+      if(dup.length){msg+='\n\nCẢNH BÁO: '+dup.map(function(w){return 'Tuần '+w.id}).join(', ')+' đã có nội dung và sẽ bị GHI ĐÈ.'}
+      if(!confirm(msg)){return}
+      var okN=0,p=Promise.resolve(true);
+      list.forEach(function(w){p=p.then(function(prev){
+        if(!prev){return false}
+        var body=cleanWeek(w);body.id=parseInt(w.id,10);
+        return saveBody(body.id,body).then(function(ok){if(ok){okN++}return ok});
+      })});
+      p.then(function(){
+        toast(okN===list.length?'Đã nhập '+okN+' tuần.':'Mới nhập được '+okN+'/'+list.length+' tuần. Hãy kiểm tra kết nối rồi thử lại.',okN===list.length?'ok':'bad');
+        S.cur=null;render();
+      });
+    };
+    rd.readAsText(f,'utf-8');
+  });
+  inp.click();
+}
 function addWeek(){
   if(!leave()){return}
   var id=effWeeks().reduce(function(m,w){return Math.max(m,w.id)},0)+1;
@@ -1011,6 +1044,7 @@ function outline(W,cur){
     tree.appendChild(el('button',{class:'btn ghost sm addday',type:'button',onclick:function(){addDay(w.id)},text:'+ Thêm ngày học'}));
   });
   tree.appendChild(el('button',{class:'btn sm',type:'button',onclick:addWeek,text:'+ Thêm tuần mới'}));
+  tree.appendChild(el('button',{class:'btn ghost sm',type:'button',onclick:importWeeks,text:'Nhập tuần từ file JSON'}));
   return tree;
 }
 function weekEditor(cur,w){
