@@ -1871,10 +1871,14 @@ function prepWeek(w){
 var DEF={};WEEKS.forEach(function(w){DEF[w.id]=stripW(w);});
 function applyWeeks(map){
   Object.keys(map||{}).forEach(function(id){
+    if(!(map[id]&&map[id].sections&&map[id].sections.length)){return;}
+    var found=false;
     for(var i=0;i<WEEKS.length;i++){
-      if(String(WEEKS[i].id)===String(id)&&map[id]&&map[id].sections){var w=jclone(map[id]);w.id=WEEKS[i].id;WEEKS[i]=prepWeek(w);}
+      if(String(WEEKS[i].id)===String(id)){found=true;var w=jclone(map[id]);w.id=WEEKS[i].id;WEEKS[i]=prepWeek(w);}
     }
+    if(!found){var nid=parseInt(id,10);if(nid){var nw=jclone(map[id]);nw.id=nid;WEEKS.push(prepWeek(nw));}}
   });
+  WEEKS.sort(function(a,b){return a.id-b.id;});
 }
 function loadContent(){
   if(!API_URL){
