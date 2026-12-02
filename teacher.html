@@ -159,7 +159,7 @@ var SEED={"weeks":[{"id":1,"title":"Tuần 1","topic":"Daily routines và thì h
 var AK=new Set(SEED.audioKeys);
 var TYPES={text:'Văn bản',vocab:'Từ vựng',rule:'Ngữ pháp',gap:'Điền từ',mcq:'Trắc nghiệm',speak:'Nói',teacher:'Ghi chú giáo viên',sounds:'Âm cuối',write:'Viết',shadow:'Nghe và nhắc lại',bookimg:'Ảnh sách',story:'Truyện, hội thoại',scene:'Tranh',pics:'Tranh',model:'Bài mẫu',check:'Tự kiểm tra'};
 var POS=[['vp','Cụm động từ'],['n','Danh từ'],['adj|n','Tính từ (hoặc danh từ)'],['adj','Tính từ'],['gr','Lời chào'],['q','Câu hỏi']];
-var S={user:null,tab:'live',content:{sec:{},fc:{},games:{},plan:{}},live:{on:false,seq:0},cls:null,seen:{},skew:0,subs:null,cur:null,dirty:false,warned:false,fcEdit:{},fcQ:'',subsF:{kind:'',status:'',q:''}};
+var S={user:null,tab:'content',content:{ver:0,weeks:{},fc:{},games:{}},live:{on:false,seq:0},cls:null,seen:{},skew:0,subs:null,cur:null,dirty:false,warned:false,fcEdit:{},fcQ:'',subsF:{kind:'',status:'',q:''}};
 var $=function(s,r){return (r||document).querySelector(s)};
 function el(tag,at,kids){
   var e=document.createElement(tag);
@@ -192,16 +192,13 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function mock(p){
   var a=p.action;
   if(a==='lr_login'){return p.code==='gv'?{ok:true,student:{name:p.name,role:'teacher'}}:{ok:false,error:'Chế độ thử: nhập mã gv.'}}
-  if(a==='lr_content_get'){return {ok:true,content:ls('dd-content',{sec:{},fc:{},games:{},plan:{}})}}
-  if(a==='lr_content_save'){var c=ls('dd-content',{sec:{},fc:{},games:{},plan:{}}),v=JSON.parse(p.json);
-    if(p.key.indexOf('sec:')===0){c.sec[p.key.slice(4)]=v}else{c[p.key]=v}
-    lsSet('dd-content',c);var h=ls('dd-hist',[]);h.push({key:p.key,json:p.json,at:new Date().toLocaleString('vi-VN'),by:p.name});lsSet('dd-hist',h);return {ok:true}}
-  if(a==='lr_content_del'){var c2=ls('dd-content',{sec:{},fc:{},games:{},plan:{}});delete c2.sec[p.key.slice(4)];lsSet('dd-content',c2);return {ok:true}}
-  if(a==='lr_history'){return {ok:true,items:ls('dd-hist',[]).filter(function(x){return x.key===p.key}).reverse().slice(0,20)}}
-  if(a==='lr_live_get'){return {ok:true,live:ls('dd-live',{on:false,seq:0}),now:Date.now()}}
-  if(a==='lr_live_set'){var l=ls('dd-live',{on:false,seq:0}),pt=p.patch||{};
-    ['on','w','sec','focus','msg','endsAt','lock','meet'].forEach(function(k){if(k in pt){l[k]=pt[k]}});if(pt.bump){l.seq=(l.seq||0)+1}lsSet('dd-live',l);return {ok:true,live:l}}
-  if(a==='lr_presence'){var seen={},now=Date.now();(p.names||[]).forEach(function(n,i){if(i%3!==2){seen[n]=now-i*1000}});return {ok:true,seen:seen,now:now}}
+  if(a==='lr_content'){var c=ls('dd-content2',{ver:0,weeks:{}});return {ok:true,ver:c.ver||0,weeks:c.weeks||{},practice:c.practice||null}}
+  if(a==='lr_content_save'){
+    var c2=ls('dd-content2',{ver:0,weeks:{}});
+    if(p.base!=null&&Number(p.base)!==Number(c2.ver||0)){return {ok:false,error:'Nội dung đã được sửa ở nơi khác (bản '+(c2.ver||0)+'). Hãy tải lại trang rồi sửa tiếp, để không ghi đè.'}}
+    var wk=String(parseInt(p.week,10)||'');if(!wk){return {ok:false,error:'Thiếu số tuần.'}}
+    if(p.data===null){delete c2.weeks[wk]}else{if(!p.data||!p.data.sections||!p.data.sections.length){return {ok:false,error:'Dữ liệu tuần không hợp lệ.'}}c2.weeks[wk]=p.data}
+    c2.ver=(c2.ver||0)+1;lsSet('dd-content2',c2);return {ok:true,ver:c2.ver}}
   if(a==='lr_list'){return {ok:true,students:['Nguyễn Minh Anh','Trần Gia Bảo','Lê Khánh Chi','Phạm Đức Dũng','Võ Thu Hà'].map(function(n,i){return {name:n,unlockWeek:2+(i%2),doneCount:3+i,updatedAt:'11/11 1'+i+':20'}})}}
   if(a==='lr_subs'){var cm=ls('dd-cm',{});return {ok:true,subs:[
     {name:'Nguyễn Minh Anh',kind:'write',key:'w2.d6.3',title:'Bài viết: A day in my life',at:'11/11 19:02',score:'Tiêu chí 3/4 · 7 câu · 52 từ',text:'On school days I get up at six thirty. I usually have noodles for breakfast. I go to school by bike.',comment:cm['Nguyễn Minh Anh|w2.d6.3']||''},
@@ -217,29 +214,31 @@ function api(p){
 }
 
 /* ---------------- dữ liệu bài học ---------------- */
+var DAYMAP6=[{s:'b1',k:'Bài học'},{s:'h1',k:'Bài tập'},{s:'h2',k:'Bài tập'},{s:'b2',k:'Bài học'},{s:'h3',k:'Bài tập'},{s:'h4',k:'Bài tập'}];
+var D7=[{s:'d1',k:'Bài học chính · Global Success'},{s:'d2',k:'Ôn tập'},{s:'d3',k:'Bài học chính · Global Success'},{s:'d4',k:'Ôn tập'},{s:'d5',k:'Bài học chính · Movers'},{s:'d6',k:'Ôn tập'},{s:'d7',k:'Ôn tập'}];
+function defDays(w){
+  var ids={};w.sections.forEach(function(s){ids[s.id]=1});
+  function ok(m){return m.length===w.sections.length&&m.every(function(x){return ids[x.s]})}
+  if(ok(DAYMAP6)){return clone(DAYMAP6)}
+  if(ok(D7)){return clone(D7)}
+  return w.sections.map(function(s){return {s:s.id,k:'Bài học'}});
+}
+function normSec(s){return JSON.stringify([s.title,s.mins,s.tab,s.blocks],function(k,v){return (k==='id'||k==='aus'||k==='lineAu'||k==='allAu')?undefined:v})}
+/* Tuần hiển thị = bản đã lưu trên máy chủ (nếu có) hoặc bản gốc. Thứ tự ngày theo w.days, ngày không có trong w.days là ngày đang ẩn. */
 function effWeeks(){
-  var W=clone(SEED.weeks),P=(S.content.plan&&S.content.plan.weeks)||{};
-  Object.keys(P).forEach(function(k){
-    if(P[k].isNew&&!W.some(function(w){return String(w.id)===k})){W.push({id:parseInt(k,10),title:'Tuần '+k,topic:'',sub:'',goals:[],plan:'',sections:[]})}
-  });
-  W.sort(function(x,y){return x.id-y.id});
-  W.forEach(function(w){
-    var p=P[w.id]||{};
-    if(p.meta){['title','topic','sub','plan'].forEach(function(k){if(p.meta[k]!=null){w[k]=p.meta[k]}});if(Array.isArray(p.meta.goals)){w.goals=p.meta.goals}}
-    var byId={},list=[];w.sections.forEach(function(s){byId[s.id]=s});
-    (p.days||[]).forEach(function(d){
-      var s=byId[d.id];
-      if(!s){s={id:d.id,tab:d.id,title:'Ngày học mới',mins:20,blocks:[]}}
-      s._hidden=!!d.hidden;s._new=!!d.isNew;list.push(s);delete byId[d.id];
-    });
-    w.sections.forEach(function(s){if(byId[s.id]){list.push(s)}});
-    w.sections=list;
-    w.sections.forEach(function(s){
-      var o=S.content.sec['w'+w.id+'.'+s.id];s._ovr=!!o;
-      if(o){['title','mins','tab'].forEach(function(k){if(o[k]!=null&&o[k]!==''){s[k]=o[k]}});if(Array.isArray(o.blocks)){s.blocks=o.blocks}}
-    });
-  });
-  return W;
+  var ov=S.content.weeks||{},seedIds={},W=[];
+  function fin(w,sw){
+    w.goals=w.goals||[];w.sections=w.sections||[];
+    if(!Array.isArray(w.days)||!w.days.length){w.days=defDays(w)}
+    var by={},shown=[];w.sections.forEach(function(s){by[s.id]=s});
+    w.days.forEach(function(d){var s=by[d.s];if(s){s._k=d.k;s._hidden=false;shown.push(s);delete by[d.s]}});
+    var hid=w.sections.filter(function(s){return by[s.id]});hid.forEach(function(s){s._hidden=true});
+    w.sections.forEach(function(s){var ss=sw&&sw.sections.filter(function(x){return x.id===s.id})[0];s._new=!ss;s._ovr=!!ss&&normSec(ss)!==normSec(s)});
+    w.sections=shown.concat(hid);return w;
+  }
+  SEED.weeks.forEach(function(sw){seedIds[sw.id]=1;var o=ov[sw.id],w=clone(o||sw);w.id=sw.id;w._ov=!!o;W.push(fin(w,sw))});
+  Object.keys(ov).forEach(function(k){if(!seedIds[k]){var w=clone(ov[k]);w.id=parseInt(k,10);w._isNew=true;w._ov=true;W.push(fin(w,null))}});
+  W.sort(function(a,b){return a.id-b.id});return W;
 }
 function findSec(wid,sid){var W=effWeeks();for(var i=0;i<W.length;i++){if(W[i].id===wid){for(var j=0;j<W[i].sections.length;j++){if(W[i].sections[j].id===sid){return {w:W[i],s:W[i].sections[j]}}}}}return null}
 function seedSec(wid,sid){for(var i=0;i<SEED.weeks.length;i++){if(SEED.weeks[i].id===wid){for(var j=0;j<SEED.weeks[i].sections.length;j++){if(SEED.weeks[i].sections[j].id===sid){return SEED.weeks[i].sections[j]}}}}return null}
@@ -247,7 +246,9 @@ function seedSec(wid,sid){for(var i=0;i<SEED.weeks.length;i++){if(SEED.weeks[i].
 function render(){
   var app=$('#app');app.innerHTML='';
   if(!S.user){app.appendChild(loginView());return}
-  var tabs=[['live','Lớp học trực tiếp'],['grade','Chấm bài'],['content','Soạn bài'],['fc','Flashcard từ vựng'],['games','Trò chơi'],['class','Tiến độ lớp']];
+  var tabs=[['content','Soạn bài'],['grade','Chấm bài'],['class','Tiến độ lớp']];
+  if(S.hasLive){tabs.unshift(['live','Lớp học trực tiếp'])}
+  if(S.hasKV){tabs.splice(tabs.length-1,0,['fc','Flashcard từ vựng'],['games','Trò chơi'])}
   var nav=el('div',{class:'tabs',role:'tablist'},tabs.map(function(t){
     return el('button',{class:'tab',role:'tab','aria-selected':String(S.tab===t[0]),onclick:function(){go(t[0])}},[
       t[0]==='live'&&S.live.on?el('span',{class:'live-dot'}):null,t[1]]);
@@ -281,12 +282,17 @@ function loginView(){
 }
 function logout(){S.user=null;try{sessionStorage.removeItem('dd-sess')}catch(e){}stopPoll();render()}
 function boot(){
-  Promise.all([api({action:'lr_content_get'}),api({action:'lr_live_get'}),api({action:'lr_list'})]).then(function(r){
-    if(r[0]&&r[0].ok){S.content=Object.assign({sec:{},fc:{},games:{},plan:{}},r[0].content)}
-    if(r[1]&&r[1].ok){S.live=r[1].live;S.skew=(r[1].now||Date.now())-Date.now()}
+  Promise.all([api({action:'lr_content'}),api({action:'lr_live_get'}),api({action:'lr_list'}),api({action:'lr_content_get'})]).then(function(r){
+    S.content={ver:0,weeks:{},fc:{},games:{}};
+    if(r[0]&&r[0].ok){S.content.ver=r[0].ver||0;S.content.weeks=r[0].weeks||{};S.content.practice=r[0].practice||null}
+    S.hasKV=!!(r[3]&&r[3].ok);
+    if(S.hasKV){var kv=r[3].content||{};S.content.fc=kv.fc||{};S.content.games=kv.games||{}}
+    S.hasLive=!!(r[1]&&r[1].ok);
+    if(S.hasLive){S.live=r[1].live;S.skew=(r[1].now||Date.now())-Date.now()}
     if(r[2]&&r[2].ok){S.cls=r[2].students}
     S.backendOk=!!(r[0]&&r[0].ok);
-    render();startPoll();
+    if((S.tab==='live'&&!S.hasLive)||((S.tab==='fc'||S.tab==='games')&&!S.hasKV)){S.tab='content'}
+    render();if(S.hasLive){startPoll()}
   }).catch(function(){S.backendOk=false;render()});
 }
 
@@ -557,20 +563,23 @@ function xbtn(fn,title){return el('button',{class:'x',type:'button',title:title|
 function wrapSel(ta,a,b){var s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;ta.value=v.slice(0,s)+a+v.slice(s,e)+b+v.slice(e);ta.dispatchEvent(new Event('input'));ta.focus()}
 function auText2(au){return au&&au.segs?au.segs.map(function(s){return s.t}).join(' '):''}
 
-/* ---- dữ liệu cấu trúc (plan) ---- */
-function planOf(){var p=S.content.plan;return (p&&p.weeks)?p:{v:1,weeks:{}}}
-function savePlan(p,okMsg){
-  return api({action:'lr_content_save',key:'plan',json:JSON.stringify(p)}).then(function(j){
-    if(j&&j.ok){S.content.plan=p;if(okMsg){toast(okMsg)}return true}
-    toast((j&&j.error)||'Chưa lưu được cấu trúc bài học','bad');return false;
+/* ---- lưu theo tuần: cùng giao thức với trang học sinh (lr_content đọc, lr_content_save ghi cả tuần) ---- */
+var DAY_KINDS=['Bài học','Bài tập','Ôn tập','Bài học chính · Global Success','Bài học chính · Movers'];
+function cleanWeek(w){return JSON.parse(JSON.stringify(w,function(k,v){return (k.charAt(0)==='_'||k==='aus'||k==='lineAu'||k==='allAu')?undefined:v}))}
+function reloadContent(){
+  return api({action:'lr_content'}).then(function(j){if(j&&j.ok){S.content.ver=j.ver||0;S.content.weeks=j.weeks||{};S.content.practice=j.practice||null}}).catch(function(){});
+}
+function saveBody(wid,body,okMsg){
+  return api({action:'lr_content_save',week:wid,data:body,base:S.content.ver}).then(function(j){
+    if(j&&j.ok){S.content.ver=j.ver;if(body===null){delete S.content.weeks[wid]}else{S.content.weeks[wid]=body}if(okMsg){toast(okMsg)}return true}
+    var m=(j&&j.error)||'Chưa lưu được';
+    if(/sửa ở nơi khác/.test(m)){return reloadContent().then(function(){toast('Có người vừa sửa nội dung. Đã tải bản mới nhất, hãy bấm Lưu lại.','warn');render();return false})}
+    toast(m,'bad');return false;
   }).catch(function(){toast('Chưa kết nối được Apps Script.','bad');return false});
 }
-function mutPlan(wid,fn,okMsg){
-  var p=clone(planOf());p.v=1;var w=null;effWeeks().forEach(function(x){if(x.id===wid){w=x}});
-  var e=p.weeks[wid]=p.weeks[wid]||{};
-  if(!e.days&&w){e.days=w.sections.map(function(s){var d={id:s.id};if(s._new){d.isNew=true}if(s._hidden){d.hidden=true}return d})}
-  fn(e,p);
-  return savePlan(p,okMsg).then(function(ok){if(ok){render()}return ok});
+function commitWeek(wid,mutate,okMsg){
+  var w=effWeeks().filter(function(x){return x.id===wid})[0];if(!w){return Promise.resolve(false)}
+  mutate(w);return saveBody(wid,cleanWeek(w),okMsg);
 }
 function newDayId(){
   var used={};effWeeks().forEach(function(w){w.sections.forEach(function(s){used[s.id]=1})});
@@ -578,40 +587,41 @@ function newDayId(){
 }
 function addDay(wid){
   if(!leave()){return}
-  var W=effWeeks(),w=W.filter(function(x){return x.id===wid})[0],id=newDayId(),tab='Ngày '+(w.sections.length+1);
-  var j=JSON.stringify({title:'Ngày học mới',mins:20,tab:tab,blocks:[]});
-  api({action:'lr_content_save',key:'sec:w'+wid+'.'+id,json:j}).then(function(r){
-    if(!r||!r.ok){toast((r&&r.error)||'Chưa tạo được ngày học','bad');return}
-    S.content.sec['w'+wid+'.'+id]=JSON.parse(j);
-    mutPlan(wid,function(e){e.days.push({id:id,isNew:true})},'Đã thêm ngày học mới.').then(function(ok){if(ok){S.cur={w:wid,sid:id,draft:null,open:{}};render()}});
-  }).catch(function(){toast('Chưa kết nối được Apps Script.','bad')});
+  var id=newDayId();
+  commitWeek(wid,function(w){
+    w.sections.push({id:id,tab:'Ngày '+(w.days.length+1),title:'Ngày học mới',mins:20,blocks:[]});w.days.push({s:id,k:'Bài học'});
+  },'Đã thêm ngày học mới.').then(function(ok){if(ok){S.cur={w:wid,sid:id,draft:null,open:{}};render()}});
 }
 function moveDay(wid,sid,d){
   if(!leave()){return}
-  mutPlan(wid,function(e){
-    var i=-1;e.days.forEach(function(x,k){if(x.id===sid){i=k}});var j=i+d;
-    if(i<0||j<0||j>=e.days.length){return}var t=e.days[i];e.days[i]=e.days[j];e.days[j]=t;
-  });
+  commitWeek(wid,function(w){
+    var i=-1;w.days.forEach(function(x,k){if(x.s===sid){i=k}});var j=i+d;
+    if(i<0||j<0||j>=w.days.length){return}var t=w.days[i];w.days[i]=w.days[j];w.days[j]=t;
+  }).then(function(ok){if(ok){render()}});
 }
 function hideDay(wid,sid,hide){
-  mutPlan(wid,function(e){e.days.forEach(function(x){if(x.id===sid){if(hide){x.hidden=true}else{delete x.hidden}}})},hide?'Đã ẩn ngày học khỏi học sinh.':'Đã hiện lại ngày học.');
+  commitWeek(wid,function(w){
+    if(hide){w.days=w.days.filter(function(x){return x.s!==sid})}
+    else if(!w.days.some(function(x){return x.s===sid})){w.days.push({s:sid,k:'Bài học'})}
+  },hide?'Đã ẩn ngày học khỏi học sinh.':'Đã hiện lại ngày học.').then(function(ok){if(ok){S.cur.draft=S.dirty?S.cur.draft:null;render()}});
 }
 function deleteDay(wid,sid){
-  if(!confirm('Xóa hẳn ngày học này? Nội dung ngày học sẽ không còn hiển thị (vẫn xem lại được trong Lịch sử bản lưu).')){return}
+  if(!confirm('Xóa hẳn ngày học này? Nội dung của ngày học sẽ mất khỏi bản học sinh thấy.')){return}
   S.dirty=false;
-  mutPlan(wid,function(e){e.days=e.days.filter(function(x){return x.id!==sid})},'Đã xóa ngày học.').then(function(ok){
-    if(ok){api({action:'lr_content_del',key:'sec:w'+wid+'.'+sid}).catch(function(){});delete S.content.sec['w'+wid+'.'+sid];S.cur={w:wid,sid:null,draft:null,open:{}};render()}
-  });
+  commitWeek(wid,function(w){
+    w.sections=w.sections.filter(function(s){return s.id!==sid});w.days=w.days.filter(function(x){return x.s!==sid});
+  },'Đã xóa ngày học.').then(function(ok){if(ok){S.cur={w:wid,sid:null,draft:null,open:{}};render()}});
 }
 function addWeek(){
   if(!leave()){return}
-  var W=effWeeks(),id=W.reduce(function(m,w){return Math.max(m,w.id)},0)+1;
-  mutPlan(id,function(e){e.isNew=true;e.days=[];e.meta={title:'Tuần '+id,topic:'Chủ đề mới',sub:'',goals:[],plan:''}},'Đã thêm tuần mới.').then(function(ok){if(ok){S.cur={w:id,sid:null,draft:null,open:{}};render()}});
+  var id=effWeeks().reduce(function(m,w){return Math.max(m,w.id)},0)+1;
+  var body={id:id,title:'Tuần '+id,topic:'Chủ đề mới',sub:'',goals:[],plan:'',days:[{s:'n1',k:'Bài học'}],sections:[{id:'n1',tab:'Ngày 1',title:'Ngày học mới',mins:20,blocks:[]}]};
+  saveBody(id,body,'Đã thêm tuần mới.').then(function(ok){if(ok){S.cur={w:id,sid:null,draft:null,open:{}};render()}});
 }
 function deleteWeek(wid){
-  if(!confirm('Xóa tuần này? Chỉ xóa được tuần mới tạo và chưa có ngày học nào.')){return}
-  S.dirty=false;var p=clone(planOf());delete p.weeks[wid];
-  savePlan(p,'Đã xóa tuần.').then(function(ok){if(ok){S.cur=null;render()}});
+  if(!confirm('Xóa hẳn tuần này cùng mọi ngày học trong tuần? Chỉ xóa được tuần do bạn tạo.')){return}
+  S.dirty=false;
+  saveBody(wid,null,'Đã xóa tuần.').then(function(ok){if(ok){S.cur=null;render()}});
 }
 
 /* ---- loại khối ---- */
@@ -941,8 +951,8 @@ function outline(W,cur){
         el('button',{class:'tnode','aria-current':String(w.id===cur.w&&s.id===cur.sid),onclick:function(){if(!leave()){return}cur.w=w.id;cur.sid=s.id;cur.draft=null;cur.open={};render()}},[
           el('span',{class:'tl',text:(s.tab||s.id)+' · '+s.title}),
           s._hidden?el('span',{class:'pill warn',text:'ẩn'}):(s._new?el('span',{class:'pill ok',text:'mới'}):(s._ovr?el('span',{class:'pill',text:'đã sửa'}):null))]),
-        el('button',{class:'mv',type:'button',title:'Đưa lên',disabled:k===0,'aria-label':'Đưa lên',onclick:function(){moveDay(w.id,s.id,-1)},text:'↑'}),
-        el('button',{class:'mv',type:'button',title:'Đưa xuống',disabled:k===w.sections.length-1,'aria-label':'Đưa xuống',onclick:function(){moveDay(w.id,s.id,1)},text:'↓'})]));
+        el('button',{class:'mv',type:'button',title:'Đưa lên',disabled:s._hidden||k===0,'aria-label':'Đưa lên',onclick:function(){moveDay(w.id,s.id,-1)},text:'↑'}),
+        el('button',{class:'mv',type:'button',title:'Đưa xuống',disabled:s._hidden||k===w.sections.filter(function(x){return !x.sh&&!x._hidden}).length-1,'aria-label':'Đưa xuống',onclick:function(){moveDay(w.id,s.id,1)},text:'↓'})]));
     });
     tree.appendChild(el('button',{class:'btn ghost sm addday',type:'button',onclick:function(){addDay(w.id)},text:'+ Thêm ngày học'}));
   });
@@ -951,22 +961,30 @@ function outline(W,cur){
 }
 function weekEditor(cur,w){
   if(!cur.wdraft){cur.wdraft={title:w.title,topic:w.topic,sub:w.sub,plan:w.plan,goals:(w.goals||[]).slice()}}
-  var D=cur.wdraft,isNew=!!(planOf().weeks[w.id]||{}).isNew;
+  var D=cur.wdraft,isNew=!!w._isNew;
   var msg=el('span',{id:'savemsg',class:'muted',text:S.dirty?'Chưa lưu':''});
   var save=el('button',{class:'btn',id:'savebtn',disabled:!S.dirty,text:'Lưu thông tin tuần',onclick:function(){
     save.disabled=true;
-    mutPlan(w.id,function(e){e.meta={title:D.title,topic:D.topic,sub:D.sub,plan:D.plan,goals:D.goals.filter(function(g){return g.trim()})}},'Đã lưu thông tin tuần.').then(function(ok){if(ok){S.dirty=false;cur.wdraft=null;render()}else{save.disabled=false}});
+    commitWeek(w.id,function(x){x.title=D.title;x.topic=D.topic;x.sub=D.sub;x.plan=D.plan;x.goals=D.goals.filter(function(g){return g.trim()})},'Đã lưu thông tin tuần.').then(function(ok){
+      if(ok){S.dirty=false;cur.wdraft=null;render()}else{save.disabled=false}});
   }});
   return el('div',{class:'stack'},[
-    el('section',{class:'card stack'},[el('div',{class:'row'},[el('h2',{text:'Thông tin tuần'}),isNew?el('span',{class:'pill ok',text:'tuần mới'}):null]),
+    el('section',{class:'card stack'},[el('div',{class:'row'},[el('h2',{text:'Thông tin tuần'}),isNew?el('span',{class:'pill ok',text:'tuần mới'}):(w._ov?el('span',{class:'pill',text:'đã chỉnh sửa'}):el('span',{class:'pill ok',text:'bản gốc'}))]),
       el('div',{class:'grid2 sm'},[fld('Tên tuần',D.title,function(v){D.title=v}),fld('Chủ đề',D.topic,function(v){D.topic=v})]),
       fld('Mô tả ngắn',D.sub,function(v){D.sub=v},{rows:2}),
       fld('Kế hoạch học',D.plan,function(v){D.plan=v},{rows:2,ph:'Ví dụ: 2 buổi (25 phút) và 4 bài về nhà'}),
       strListEd(D.goals,'Mục tiêu của tuần','+ Thêm mục tiêu','Mục tiêu học tập'),
-      el('p',{class:'muted sm',text:'Tuần này có '+w.sections.length+' ngày học. Chọn một ngày ở cột trái để soạn nội dung.'})]),
-    isNew&&!w.sections.length?el('div',{class:'row'},[el('button',{class:'btn danger sm',type:'button',onclick:function(){deleteWeek(w.id)},text:'Xóa tuần này'})]):null,
+      isNew?el('div',{class:'note warn',text:'Tuần mới chỉ hiện với học sinh sau khi trang học sinh được cập nhật hàm applyWeeks (xem hướng dẫn kèm theo), và cột "Tuần đã mở" của học sinh trong Google Sheet đã đủ số tuần.'}):null,
+      el('p',{class:'muted sm',text:'Tuần này có '+w.sections.filter(function(s){return !s._hidden}).length+' ngày học đang hiển thị. Chọn một ngày ở cột trái để soạn nội dung.'})]),
+    el('div',{class:'row'},[
+      (!isNew&&w._ov)?el('button',{class:'btn danger sm',type:'button',text:'Khôi phục cả tuần về bản gốc',onclick:function(){
+        if(!confirm('Khôi phục cả tuần về bản gốc? Mọi chỉnh sửa của tuần này (kể cả ngày học mới) sẽ không còn hiển thị cho học sinh.')){return}
+        S.dirty=false;saveBody(w.id,null,'Đã khôi phục tuần về bản gốc.').then(function(ok){if(ok){cur.wdraft=null;cur.draft=null;render()}});
+      }}):null,
+      isNew?el('button',{class:'btn danger sm',type:'button',onclick:function(){deleteWeek(w.id)},text:'Xóa tuần này'}):null]),
     el('div',{class:'savebar'},[save,msg])]);
 }
+
 function contentView(body){
   var W=effWeeks();
   if(!S.cur||!W.some(function(w){return w.id===S.cur.w})){S.cur={w:W[0].id,sid:W[0].sections[0]?W[0].sections[0].id:null,draft:null,open:{}}}
@@ -976,7 +994,7 @@ function contentView(body){
   var tree=outline(W,cur),main,pv=null;
   if(!f){main=weekEditor(cur,wk)}
   else{
-    if(!cur.draft){cur.draft={title:f.s.title,mins:f.s.mins,tab:f.s.tab,blocks:clone(f.s.blocks||[])};cur.open={};S.warned=false}
+    if(!cur.draft){cur.draft={title:f.s.title,mins:f.s.mins,tab:f.s.tab,k:f.s._k||'Bài học',blocks:clone(f.s.blocks||[])};cur.open={};S.warned=false}
     main=dayEditor(cur,f);
     pv=el('aside',{class:'card pvpane','aria-label':'Xem trước'},[
       el('div',{class:'row'},[el('h3',{text:'Xem trước'}),el('label',{class:'row sm',style:'margin-left:auto'},[el('input',{type:'checkbox',checked:S.pvAns!==false,onchange:function(e){S.pvAns=e.target.checked;pvRefresh()}}),el('span',{text:'Hiện đáp án'})])]),
@@ -984,6 +1002,7 @@ function contentView(body){
       el('div',{id:'pvbody',class:'pvbody'})]);
   }
   if(S.pvAns==null){S.pvAns=true}
+  if(S.backendOk===false){body.appendChild(el('div',{class:'note bad',style:'margin-bottom:12px',text:'Chưa tải được nội dung từ Apps Script nên chưa lưu được. Kiểm tra địa chỉ Web App rồi tải lại trang.'}))}
   body.appendChild(el('div',{class:'cwrap3'+(pv?'':' nopv')},[tree,main,pv]));
   if(pv){pvRefresh()}
 }
@@ -1042,13 +1061,14 @@ function dayEditor(cur,f){
   var info=el('section',{class:'card stack'},[
     el('div',{class:'row'},[el('h2',{text:(D.tab||'')+' · '+(D.title||'')}),f.s._hidden?el('span',{class:'pill warn',text:'đang ẩn với học sinh'}):null,isNew?el('span',{class:'pill ok',text:'ngày học mới'}):(f.s._ovr?el('span',{class:'pill',text:'đã chỉnh sửa'}):el('span',{class:'pill ok',text:'bản gốc'}))]),
     el('div',{class:'grid3'},[fld('Nhãn ngày (hiện ở thẻ)',D.tab,function(v){D.tab=v}),fld('Tiêu đề ngày học',D.title,function(v){D.title=v}),fld('Số phút',D.mins,function(v){D.mins=parseInt(v,10)||D.mins},{type:'number'})]),
+    el('div',{class:'grid2 sm'},[fld('Loại buổi (hiện ở thẻ ngày học)',D.k,function(v){D.k=v},{list:'kinds'}),el('datalist',{id:'kinds'},DAY_KINDS.map(function(x){return el('option',{value:x})}))]),
     el('div',{class:'row'},[
       el('a',{class:'btn ghost sm',href:appUrl+'#w'+cur.w+'-'+cur.sid,target:'_blank',rel:'noopener',text:'Mở trên trang học sinh'}),
-      el('button',{class:'btn ghost sm',type:'button',onclick:function(){showHistory(cur,D,draw)},text:'Lịch sử bản lưu'}),
       el('button',{class:'btn ghost sm',type:'button',onclick:function(){hideDay(cur.w,cur.sid,!f.s._hidden)},text:f.s._hidden?'Hiện lại với học sinh':'Ẩn khỏi học sinh'}),
       (f.s._ovr&&!isNew)?el('button',{class:'btn danger sm',type:'button',onclick:function(){
-        if(!confirm('Khôi phục về bản gốc? Các chỉnh sửa hiện tại của ngày học này sẽ không còn hiển thị cho học sinh (vẫn xem lại được trong Lịch sử).'))return;
-        api({action:'lr_content_del',key:'sec:w'+cur.w+'.'+cur.sid}).then(function(j){if(j.ok){delete S.content.sec['w'+cur.w+'.'+cur.sid];S.dirty=false;cur.draft=null;toast('Đã khôi phục bản gốc.');render()}else{toast(j.error||'Chưa khôi phục được','bad')}});
+        if(!confirm('Khôi phục ngày học này về bản gốc? Các chỉnh sửa hiện tại của ngày học này sẽ không còn hiển thị cho học sinh.')){return}
+        var ss=seedSec(cur.w,cur.sid);if(!ss){return}
+        commitWeek(cur.w,function(w){var k=-1;w.sections.forEach(function(x,n){if(x.id===cur.sid){k=n}});if(k>=0){w.sections[k]=clone(ss)}},'Đã khôi phục bản gốc.').then(function(ok){if(ok){S.dirty=false;cur.draft=null;render()}});
       },text:'Khôi phục bản gốc'}):null,
       isNew?el('button',{class:'btn danger sm',type:'button',onclick:function(){deleteDay(cur.w,cur.sid)},text:'Xóa ngày học'}):null])]);
   var pvBtn=el('button',{class:'btn ghost sm narrow-only',type:'button',onclick:function(){var p=$('.pvpane');if(p){p.scrollIntoView({behavior:'smooth'})}},text:'Xem trước ↓'});
@@ -1079,30 +1099,16 @@ function saveSec(btn,msg){
   var cur=S.cur,D=cur.draft,errs=validate(D);
   if(errs.length){alert('Hãy sửa các lỗi sau rồi lưu:\n\n'+errs.slice(0,12).join('\n'));return}
   D.blocks.forEach(function(b){if(!b.id){b.id=newBid()}});
-  var json=JSON.stringify({title:D.title,mins:D.mins,tab:D.tab,blocks:D.blocks});
+  var blocks=clone(D.blocks);
   btn.disabled=true;msg.textContent='Đang lưu...';
-  api({action:'lr_content_save',key:'sec:w'+cur.w+'.'+cur.sid,json:json}).then(function(j){
-    if(j.ok){S.content.sec['w'+cur.w+'.'+cur.sid]=JSON.parse(json);S.dirty=false;msg.textContent='Đã lưu. Học sinh thấy bài mới khi mở lại trang.';toast('Đã đăng bài cho học sinh.');
-      var p=$('.cwrap3');if(p){render()}}
-    else{btn.disabled=false;msg.textContent=j.error||'Chưa lưu được'}
-  }).catch(function(){btn.disabled=false;msg.textContent='Chưa kết nối được Apps Script.'});
-}
-function showHistory(cur,D,draw){
-  var key='sec:w'+cur.w+'.'+cur.sid;
-  var list=el('div',{class:'stack'},[el('p',{class:'muted',text:'Đang tải...'})]);
-  var m=el('div',{class:'modal',onclick:function(e){if(e.target===m){m.remove()}}},[el('div',{class:'card stack',role:'dialog','aria-label':'Lịch sử bản lưu'},[el('div',{class:'row'},[el('h2',{text:'Lịch sử bản lưu'}),el('button',{class:'btn ghost sm',style:'margin-left:auto',onclick:function(){m.remove()},text:'Đóng'})]),list])]);
-  document.body.appendChild(m);
-  api({action:'lr_history',key:key}).then(function(j){
-    list.innerHTML='';
-    if(!j.ok||!j.items.length){list.appendChild(el('p',{class:'muted',text:j.ok?'Chưa có bản lưu nào cho ngày học này.':(j.error||'Không tải được lịch sử.')}));return}
-    j.items.forEach(function(it){
-      var o;try{o=JSON.parse(it.json)}catch(e){return}
-      list.appendChild(el('div',{class:'brow'},[el('span',{class:'n',text:it.at+' · '+it.by+' · '+((o.blocks||[]).length)+' khối'}),
-        el('button',{class:'btn ghost sm',onclick:function(){
-          cur.draft={title:o.title||D.title,mins:o.mins||D.mins,tab:o.tab||D.tab,blocks:o.blocks||[]};cur.open={};dirty();m.remove();render();toast('Đã nạp bản này. Bấm Lưu để đăng lại.');
-        },text:'Nạp bản này'})]));
-    });
-  }).catch(function(){list.innerHTML='';list.appendChild(el('p',{class:'muted',text:'Chưa kết nối được.'}))});
+  commitWeek(cur.w,function(w){
+    var s=w.sections.filter(function(x){return x.id===cur.sid})[0];if(!s){return}
+    s.title=D.title;s.mins=D.mins;s.tab=D.tab;s.blocks=blocks;
+    w.days.forEach(function(d){if(d.s===cur.sid&&D.k){d.k=D.k}});
+  }).then(function(ok){
+    if(ok){S.dirty=false;toast('Đã đăng bài cho học sinh.');render()}
+    else{btn.disabled=false;msg.textContent='Chưa lưu được'}
+  });
 }
 document.addEventListener('keydown',function(e){
   if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')&&S.tab==='content'){var b=$('#savebtn');if(b){e.preventDefault();if(!b.disabled){b.click()}}}
