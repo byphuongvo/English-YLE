@@ -1,106 +1,349 @@
-<!doctype html>
-<html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lớp tiếng Anh - Starters, Movers, Flyers</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap">
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lớp tiếng Anh Starters, Movers, Flyers</title>
+<meta name="description" content="Lớp tiếng Anh theo chương trình Cambridge Young Learners: Starters, Movers, Flyers. Làm bài kiểm tra đầu vào 20-25 phút để xếp đúng cấp cho bé.">
+<meta name="theme-color" content="#4263eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EEF3FF;--card:#fff;--ink:#16213E;--mut:#5A6584;--line:#CBD5F0;--blue:#2F5BEA;--blued:#2447BF;--soft:#E6EDFF;--side:#14213D;--gold:#FFD84D;--golddk:#C99A00;--fd:'Fredoka','Trebuchet MS',system-ui,sans-serif;--fb:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#0E1526;--card:#172036;--ink:#E7ECF8;--mut:#9AA6C3;--line:#2A3654;--soft:#22305A;--side:#0A1020}}
+:root{
+  --pu:#4263eb; --pu-d:#364fc7; --pu-l:#edf2ff; --pu-xl:#f6f8ff;
+  --co:#f59f00; --co-d:#d98400; --co-l:#fff4d6;
+  --ink:#241b3a; --muted:#5a6a9a; --line:#dfe5fb;
+  --bg:#f6f8ff; --card:#ffffff; --cream:#fffaf3;
+  --green:#2e9d57; --green-l:#e3f6ea; --coral:#e8590c; --coral-l:#fff0e6;
+  --sh:0 6px 24px rgba(66,99,235,.14);
+  --r:20px;
+  --head:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#eef0ff;--muted:#a9b4e0;--line:#2c3566;--bg:#12162b;--card:#1b2140;--pu-l:#232b57;--pu-xl:#171c38;--cream:#232845;--co-l:#3a3015;--green-l:#173325;--coral-l:#3a2218;--sh:0 6px 24px rgba(0,0,0,.35);--pu:#7c93ff;--pu-d:#aab9ff}
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--fb)}
-h1,h2,h3{font-family:var(--fd);font-weight:600;margin:0;line-height:1.2;text-wrap:balance}
-a{color:inherit}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-header.top{position:sticky;top:0;z-index:10;background:var(--side);color:#fff}
-.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:8px}
-.logo{display:flex;gap:10px;align-items:center;font:600 1.3rem var(--fd);text-decoration:none;margin-right:auto}
-.logo i{width:36px;height:36px;border-radius:11px;background:var(--gold);color:#3B2F00;display:grid;place-items:center;font-style:normal}
-.top nav{display:flex;gap:4px;flex-wrap:wrap}
-.top nav a{padding:9px 14px;border-radius:12px;text-decoration:none;font-weight:700;color:#C9D3F0}
-.top nav a:hover{background:rgba(255,255,255,.1)}
-.top nav a.cta{background:var(--gold);color:#3B2F00}
-.btn{display:inline-block;border:0;border-radius:14px;padding:13px 24px;font-weight:700;background:var(--gold);color:#3B2F00;box-shadow:0 4px 0 var(--golddk);text-decoration:none}
-.btn.b{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blued)}
-.btn.g{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
-.hero{background:var(--blue);color:#fff;padding:clamp(36px,7vw,72px) 0}
-.hero h1{font-size:clamp(2rem,5vw,3.2rem);max-width:16em}
-.hero p{max-width:40em;font-size:1.15rem;opacity:.95}
-.hero .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-section.s{padding:clamp(32px,5vw,56px) 0}
-section.s>.wrap>h2{font-size:clamp(1.5rem,3vw,2rem);margin-bottom:6px}
-.lead{color:var(--mut);margin:0 0 22px;max-width:44em}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 4px 0 var(--line)}
-.prog{border-top:8px solid var(--c)}
-.prog h3{font-size:1.5rem;color:var(--c)}.prog .lv{font-weight:700;color:var(--mut);font-size:.9rem}
-.prog ul{padding-left:20px;margin:10px 0 0;display:grid;gap:4px}
-#steps{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.step b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#3B2F00;font:600 1.1rem var(--fd);margin-bottom:8px}
-.empty{border:2px dashed var(--line);border-radius:20px;padding:22px;color:var(--mut);background:var(--card)}
-table{border-collapse:collapse;width:100%;background:var(--card);border-radius:16px;overflow:hidden;border:2px solid var(--line)}
-th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--soft);font-family:var(--fd)}
-.tw{overflow-x:auto}
-.ava{width:72px;height:72px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font:600 1.6rem var(--fd);color:var(--blue);object-fit:cover;margin-bottom:10px}
-.doors{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.door{text-decoration:none;display:block;transition:transform .15s}.door:hover{transform:translateY(-3px)}
-.door h3{margin:6px 0}.door span{color:var(--mut)}
-.ico{font-size:2rem}
-footer{background:var(--side);color:#C9D3F0;padding:28px 0;margin-top:20px}
-footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
-footer a{color:#fff}
-@media(max-width:640px){.top nav a{padding:8px 10px}}
-</style></head><body>
-<header class="top"><div class="wrap">
-  <a class="logo" href="#top"><i>★</i><span id="siteName">Lớp tiếng Anh</span></a>
-  <nav aria-label="Menu chính">
-    <a href="#top">Trang chủ</a>
-    <a href="kiem-tra-dau-vao.html">Kiểm tra đầu vào</a><a href="hoc-vien.html">Học viên</a><a href="giao-vien.html" class="cta">Giáo viên</a>
-  </nav></div></header>
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font-family:var(--body);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+a{color:inherit}
+img,svg{max-width:100%}
+.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--co);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--co);color:#241b3a;padding:10px 14px;border-radius:10px;font-weight:700;z-index:100}
+.skip:focus{left:8px}
 
-<main id="top">
-<section class="hero"><div class="wrap">
-  <h1 id="tagline"></h1><p id="intro"></p>
-  <div class="row"><a class="btn" href="kiem-tra-dau-vao.html">Làm bài kiểm tra đầu vào</a><a class="btn g" href="hoc-vien.html">Em đã có lớp: vào học</a></div>
-</div></section>
+/* Header */
+.bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--head);font-weight:800;font-size:21px;color:var(--pu-d)}
+.logo i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--co);color:#fff;font-style:normal;font-size:20px;box-shadow:0 3px 0 var(--co-d)}
+nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+nav a{display:block;padding:9px 14px;border-radius:12px;text-decoration:none;font-weight:700;color:var(--muted)}
+nav a:hover{background:var(--pu-l);color:var(--pu-d)}
+nav a[aria-current="page"]{background:var(--pu-l);color:var(--pu-d)}
+nav a.go{background:var(--pu);color:#fff}
+nav a.go:hover{background:var(--pu-d);color:#fff}
+.burger{display:none;width:46px;height:46px;border:2px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;color:var(--pu-d)}
+.burger svg{width:24px;height:24px}
+@media (max-width:760px){
+  .burger{display:grid;place-items:center}
+  nav{position:absolute;left:0;right:0;top:100%;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px 16px;display:none;box-shadow:var(--sh)}
+  nav.open{display:block}
+  nav ul{flex-direction:column}
+  nav a{padding:14px;font-size:18px}
+}
 
-<section class="s" id="chuong-trinh"><div class="wrap"><h2>Chương trình học</h2>
-  <p class="lead">Ba cấp độ của Cambridge Young Learners. Bài kiểm tra đầu vào giúp xếp đúng cấp cho từng em.</p>
-  <div class="grid" id="progs"></div>
-  <h3 style="margin:34px 0 14px">Một ngày học diễn ra thế nào?</h3><div class="grid" id="steps"></div>
-</div></section>
+/* Hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--pu) 0%,var(--pu-d) 100%);color:#fff;padding:56px 0 84px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;opacity:.18;background:#fff}
+.hero::before{width:380px;height:380px;right:-120px;top:-140px}
+.hero::after{width:220px;height:220px;left:-80px;bottom:-110px;background:var(--co);opacity:.35}
+.hero .wrap{position:relative;display:grid;gap:36px;grid-template-columns:1.15fr .85fr;align-items:center}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:99px;font-weight:700;font-size:14px;letter-spacing:.02em}
+.hero h1{font-family:var(--head);font-size:clamp(34px,6vw,58px);line-height:1.08;margin:16px 0 14px;font-weight:800}
+.hero h1 em{font-style:normal;color:#ffd666}
+.hero p.lead{font-size:clamp(17px,2.4vw,20px);max-width:34em;margin:0 0 26px;opacity:.95}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:12px 24px;border-radius:16px;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.main{background:var(--co);color:#241b3a;box-shadow:0 4px 0 var(--co-d)}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.55)}
+.btn.ghost:hover{background:rgba(255,255,255,.25)}
+.meta{display:flex;flex-wrap:wrap;gap:18px;margin:26px 0 0;padding:0;list-style:none;font-size:15px;font-weight:600}
+.meta li::before{content:"✓";margin-right:7px;color:#ffd666;font-weight:800}
 
-<section class="s" id="lich-hoc" style="background:var(--card)"><div class="wrap"><h2>Lịch học</h2><div id="sched"></div></div></section>
+/* Hero card (mini test preview) */
+.peek{background:var(--card);color:var(--ink);border-radius:24px;padding:20px;box-shadow:0 18px 50px rgba(10,20,80,.35);transform:rotate(2deg)}
+.peek h2{margin:0 0 4px;font-family:var(--head);font-size:19px;color:var(--pu-d)}
+.peek .sec{background:var(--pu);color:#fff;border-radius:10px;padding:6px 12px;font-weight:800;font-size:14px;margin:14px 0 8px}
+.peek .q{font-weight:700;margin:0 0 8px;font-size:16px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips span{border:2px solid var(--pu);color:var(--pu-d);border-radius:10px;text-align:center;font-weight:800;padding:8px 0}
+.chips span.ok{background:var(--green);border-color:var(--green);color:#fff}
+.peek small{display:block;color:var(--muted);margin-top:10px}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.peek{transform:none;max-width:420px}}
 
-<section class="s" id="giang-vien"><div class="wrap"><h2>Giảng viên</h2><div id="teachers"></div></div></section>
+/* Sections */
+section{padding:72px 0}
+.head{max-width:640px;margin:0 0 34px}
+.head .k{color:var(--co-d);font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.head h2{font-family:var(--head);font-size:clamp(28px,4.4vw,40px);line-height:1.15;margin:6px 0 10px;color:var(--pu-d)}
+.head p{margin:0;color:var(--muted)}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.g3,.g4{grid-template-columns:1fr}section{padding:52px 0}}
+.card{background:var(--card);border-radius:var(--r);padding:24px;box-shadow:var(--sh);border:1px solid var(--line)}
 
-<section class="s" style="background:var(--card)"><div class="wrap"><h2>Bắt đầu từ đâu?</h2>
-  <div class="doors" style="margin-top:16px">
-    <a class="card door" href="kiem-tra-dau-vao.html"><div class="ico">📝</div><h3>Bài kiểm tra đầu vào</h3><span>Phụ huynh và bé mới: làm bài 20-25 phút để biết bé nên học Starters, Movers hay Flyers.</span></a>
-    <a class="card door" href="hoc-vien.html"><div class="ico">🎒</div><h3>Học viên</h3><span>Đăng nhập bằng họ tên và mã lớp để học bài, làm bài và nộp cho cô.</span></a>
-    <a class="card door" href="giao-vien.html"><div class="ico">👩‍🏫</div><h3>Giáo viên</h3><span>Đăng nhập bằng email để soạn bài, chấm bài và xem kết quả của học viên.</span></a>
-  </div></div></section>
+/* Start cards */
+.start{display:flex;flex-direction:column;text-decoration:none;transition:transform .18s,box-shadow .18s}
+.start:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(66,99,235,.22)}
+.ico{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;font-size:28px;margin-bottom:14px}
+.i1{background:var(--co-l)}.i2{background:var(--pu-l)}.i3{background:var(--green-l)}
+.start h3{font-family:var(--head);font-size:22px;margin:0 0 6px}
+.start p{margin:0 0 16px;color:var(--muted);flex:1}
+.start b{color:var(--pu-d);font-weight:800}
+.start b::after{content:" →"}
+
+/* Levels */
+.levels{background:var(--pu-xl)}
+.lv{position:relative;overflow:hidden}
+.lv::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--c)}
+.lv .badge{display:inline-block;background:var(--c);color:#fff;border-radius:99px;padding:3px 14px;font-weight:800;font-size:13px}
+.lv h3{font-family:var(--head);font-size:28px;margin:12px 0 2px;color:var(--ink)}
+.lv .cefr{color:var(--muted);font-weight:700;font-size:15px;margin:0 0 12px}
+.lv p{margin:0}
+.lv1{--c:#2e9d57}.lv2{--c:#4263eb}.lv3{--c:#e8590c}
+.note{margin-top:22px;background:var(--co-l);border-radius:16px;padding:16px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-weight:600}
+.note a{font-weight:800;color:var(--pu-d)}
+
+/* Steps */
+.step{position:relative}
+.step .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--pu);color:#fff;font-family:var(--head);font-weight:800;font-size:20px;margin-bottom:12px}
+.step h3{margin:0 0 6px;font-family:var(--head);font-size:20px}
+.step p{margin:0;color:var(--muted);font-size:16px}
+
+/* Schedule / teachers (data-driven) */
+.two{display:grid;gap:18px;grid-template-columns:1fr 1fr}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+.empty{color:var(--muted);margin:0;padding:6px 0}
+.teacher{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.teacher:last-child{border-bottom:0}
+.av{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--pu);color:#fff;font-family:var(--head);font-weight:800;font-size:22px}
+.teacher b{display:block}
+.teacher span{color:var(--muted);font-size:15px}
+.card h3.t{font-family:var(--head);font-size:22px;margin:0 0 10px}
+
+/* CTA */
+.cta{background:linear-gradient(135deg,var(--pu),var(--pu-d));color:#fff;border-radius:28px;padding:44px 28px;text-align:center}
+.cta h2{font-family:var(--head);font-size:clamp(26px,4vw,38px);margin:0 0 8px}
+.cta p{margin:0 0 22px;opacity:.95}
+.cta .ctas{justify-content:center}
+
+footer{padding:34px 0 calc(34px + env(safe-area-inset-bottom));color:var(--muted);font-size:15px}
+footer .wrap{display:flex;gap:12px 24px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px}
+footer a{font-weight:700;color:var(--pu-d)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#noi-dung">Bỏ qua tới nội dung chính</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Lớp tiếng Anh, về đầu trang"><i aria-hidden="true">★</i>Lớp tiếng Anh</a>
+    <button class="burger" id="burger" aria-label="Mở menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav id="menu" aria-label="Điều hướng chính">
+      <ul>
+        <li><a href="trang-chu.html" aria-current="page">Trang chủ</a></li>
+        <li><a href="kiem-tra-dau-vao.html">Kiểm tra đầu vào</a></li>
+        <li><a href="hoc-vien.html">Học viên</a></li>
+        <li><a href="giao-vien.html">Giáo viên</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="noi-dung">
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Cambridge Young Learners</span>
+      <h1>Tiếng Anh vui mỗi ngày với <em>Starters, Movers, Flyers</em></h1>
+      <p class="lead">Ba cấp độ của Cambridge Young Learners. Bài kiểm tra đầu vào giúp xếp đúng cấp cho từng em.</p>
+      <div class="ctas">
+        <a class="btn main" href="kiem-tra-dau-vao.html">📝 Làm bài kiểm tra đầu vào</a>
+        <a class="btn ghost" href="hoc-vien.html">🎒 Em đã có lớp: vào học</a>
+      </div>
+      <ul class="meta">
+        <li>Làm bài 20-25 phút</li>
+        <li>Làm trực tiếp trên điện thoại</li>
+        <li>Có phần nghe</li>
+      </ul>
+    </div>
+    <div class="peek" aria-hidden="true">
+      <h2>Test 01 – English 4</h2>
+      <div class="sec">Part 4. Read and circle</div>
+      <p class="q">What do you want to eat?</p>
+      <div class="chips"><span>A</span><span class="ok">B</span><span>C</span></div>
+      <small>Chạm để chọn, bấm “Kiểm tra” để xem đáp án.</small>
+    </div>
+  </div>
+</div>
+
+<section id="bat-dau">
+  <div class="wrap">
+    <div class="head">
+      <div class="k">Bắt đầu</div>
+      <h2>Bắt đầu từ đâu?</h2>
+      <p>Chọn đúng cổng dành cho bé, phụ huynh hoặc giáo viên.</p>
+    </div>
+    <div class="grid g3">
+      <a class="card start" href="kiem-tra-dau-vao.html">
+        <div class="ico i1" aria-hidden="true">📝</div>
+        <h3>Bài kiểm tra đầu vào</h3>
+        <p>Dành cho phụ huynh và bé mới. Làm bài 20-25 phút để biết nên học Starters, Movers hay Flyers.</p>
+        <b>Làm bài ngay</b>
+      </a>
+      <a class="card start" href="hoc-vien.html">
+        <div class="ico i2" aria-hidden="true">🎒</div>
+        <h3>Học viên</h3>
+        <p>Đăng nhập bằng họ tên và mã lớp để học bài, làm bài và nộp bài.</p>
+        <b>Vào học</b>
+      </a>
+      <a class="card start" href="giao-vien.html">
+        <div class="ico i3" aria-hidden="true">👩‍🏫</div>
+        <h3>Giáo viên</h3>
+        <p>Đăng nhập bằng email để soạn bài, chấm bài và xem kết quả học viên.</p>
+        <b>Đăng nhập</b>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="chuong-trinh" class="levels">
+  <div class="wrap">
+    <div class="head">
+      <div class="k">Chương trình học</div>
+      <h2>Ba cấp độ, đi từng bước</h2>
+      <p>Bé học theo khung Cambridge Young Learners (YLE) và lên cấp khi đã sẵn sàng.</p>
+    </div>
+    <div class="grid g3">
+      <article class="card lv lv1">
+        <span class="badge">Cấp 1</span>
+        <h3>Starters</h3>
+        <p class="cefr">Tương đương Pre A1</p>
+        <p>Làm quen từ vựng và câu đơn giản qua hình ảnh, bài nghe và trò chơi.</p>
+      </article>
+      <article class="card lv lv2">
+        <span class="badge">Cấp 2</span>
+        <h3>Movers</h3>
+        <p class="cefr">Tương đương A1</p>
+        <p>Nói và viết về bản thân, gia đình, thói quen hằng ngày bằng câu dài hơn.</p>
+      </article>
+      <article class="card lv lv3">
+        <span class="badge">Cấp 3</span>
+        <h3>Flyers</h3>
+        <p class="cefr">Tương đương A2</p>
+        <p>Đọc hiểu đoạn văn ngắn, nghe hội thoại và viết câu tự tin hơn.</p>
+      </article>
+    </div>
+    <div class="note">
+      <span>Chưa biết bé hợp cấp nào?</span>
+      <a href="kiem-tra-dau-vao.html">Làm bài kiểm tra đầu vào →</a>
+    </div>
+  </div>
+</section>
+
+<section id="mot-ngay-hoc">
+  <div class="wrap">
+    <div class="head">
+      <div class="k">Cách học</div>
+      <h2>Một ngày học diễn ra thế nào?</h2>
+      <p>Mọi thứ nằm gọn trên điện thoại, bé chỉ cần đăng nhập và chạm.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card step"><div class="n">1</div><h3>Đăng nhập</h3><p>Nhập họ tên và mã lớp do cô cung cấp.</p></div>
+      <div class="card step"><div class="n">2</div><h3>Nghe, đọc, viết</h3><p>Làm bài theo từng phần: Listening, Reading and Writing.</p></div>
+      <div class="card step"><div class="n">3</div><h3>Nộp bài</h3><p>Bấm “Kiểm tra” từng phần, rồi nộp khi đã xong.</p></div>
+      <div class="card step"><div class="n">4</div><h3>Cô chấm bài</h3><p>Cô xem kết quả và nhận xét cho từng em.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="lich-hoc" style="padding-top:0">
+  <div class="wrap two">
+    <div class="card">
+      <h3 class="t">Lịch học</h3>
+      <div id="schedule"></div>
+    </div>
+    <div class="card" id="giang-vien">
+      <h3 class="t">Giảng viên</h3>
+      <div id="teachers"></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Sẵn sàng cho buổi học đầu tiên?</h2>
+      <p>Làm bài kiểm tra đầu vào để biết bé nên bắt đầu từ cấp nào.</p>
+      <div class="ctas">
+        <a class="btn main" href="kiem-tra-dau-vao.html">📝 Làm bài kiểm tra đầu vào</a>
+        <a class="btn ghost" href="hoc-vien.html">🎒 Vào học</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
-<footer><div class="wrap"><div id="contact"></div><div><a href="giao-vien.html">Dành cho giáo viên</a></div></div></footer>
 
-<script src="site-content.js"></script>
+<footer>
+  <div class="wrap">
+    <span>★ Lớp tiếng Anh · Starters, Movers, Flyers</span>
+    <a href="giao-vien.html">Dành cho giáo viên</a>
+  </div>
+</footer>
+
 <script>
+/* Chỉnh lịch học và danh sách giáo viên tại đây. Để mảng rỗng thì trang hiện dòng "Sẽ cập nhật". */
+var LICH_HOC = [
+  // { lop: "Starters", ngay: "Thứ 3, Thứ 5", gio: "17:30 - 18:30" },
+];
+var GIAO_VIEN = [
+  // { ten: "Cô Phương", vaitro: "Giáo viên chủ nhiệm" },
+];
+
 (function(){
-"use strict";
-var S=window.SITE||{};
-function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function empty(t){return'<div class="empty">'+t+'</div>'}
-document.title=(S.name||"Lớp tiếng Anh")+" - Starters, Movers, Flyers";
-$("siteName").textContent=S.name||"Lớp tiếng Anh";
-$("tagline").textContent=S.tagline||"";$("intro").textContent=S.intro||"";
-$("progs").innerHTML=(S.programs||[]).map(function(p){return'<article class="card prog" style="--c:'+esc(p.color||"#2F5BEA")+'"><h3>'+esc(p.name)+'</h3><div class="lv">Cambridge '+esc(p.level||"")+'</div><p>'+esc(p.who||"")+'</p><ul>'+(p.learn||[]).map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></article>'}).join("");
-$("steps").innerHTML=(S.steps||[]).map(function(x,i){return'<div class="card step"><b>'+(i+1)+'</b><h3>'+esc(x.t)+'</h3><p style="margin:6px 0 0;color:var(--mut)">'+esc(x.d)+'</p></div>'}).join("");
-var sc=S.schedule||[];
-$("sched").innerHTML=sc.length?'<div class="tw"><table><thead><tr><th>Lớp</th><th>Ngày học</th><th>Giờ học</th><th>Ghi chú</th></tr></thead><tbody>'+sc.map(function(r){return'<tr><td><b>'+esc(r.lop)+'</b></td><td>'+esc(r.ngay)+'</td><td>'+esc(r.gio)+'</td><td>'+esc(r.ghichu||"")+'</td></tr>'}).join("")+'</tbody></table></div>':empty("Lịch học đang được cập nhật. Phụ huynh vui lòng liên hệ cô để biết các ca học đang mở.");
-var tc=S.teachers||[];
-$("teachers").innerHTML=tc.length?'<div class="grid">'+tc.map(function(t){return'<article class="card">'+(t.anh?'<img class="ava" src="'+esc(t.anh)+'" alt="">':'<div class="ava" aria-hidden="true">'+esc((t.ten||"?").trim().charAt(0))+'</div>')+'<h3>'+esc(t.ten)+'</h3><div style="color:var(--mut);font-weight:700">'+esc(t.vaitro||"")+'</div><p>'+esc(t.gioithieu||"")+'</p></article>'}).join("")+'</div>':empty("Thông tin giảng viên đang được cập nhật.");
-var c=S.contact||{},cl=[];
-if(c.phone)cl.push("Điện thoại: "+esc(c.phone));if(c.zalo)cl.push("Zalo: "+esc(c.zalo));if(c.email)cl.push("Email: "+esc(c.email));if(c.address)cl.push(esc(c.address));
-$("contact").innerHTML=cl.length?cl.join("<br>"):"© "+esc(S.name||"Lớp tiếng Anh");
+  function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+  var sc=document.getElementById("schedule"), tc=document.getElementById("teachers");
+  sc.innerHTML = LICH_HOC.length
+    ? '<table><thead><tr><th>Lớp</th><th>Ngày</th><th>Giờ</th></tr></thead><tbody>'+
+      LICH_HOC.map(function(r){return '<tr><td><b>'+esc(r.lop)+'</b></td><td>'+esc(r.ngay)+'</td><td>'+esc(r.gio)+'</td></tr>'}).join('')+'</tbody></table>'
+    : '<p class="empty">Lịch học sẽ được cập nhật. Liên hệ cô để biết lớp phù hợp.</p>';
+  tc.innerHTML = GIAO_VIEN.length
+    ? GIAO_VIEN.map(function(t){return '<div class="teacher"><div class="av" aria-hidden="true">'+esc(t.ten.trim().split(/\s+/).pop().charAt(0).toUpperCase())+'</div><div><b>'+esc(t.ten)+'</b><span>'+esc(t.vaitro||"")+'</span></div></div>'}).join('')
+    : '<p class="empty">Thông tin giảng viên sẽ được cập nhật.</p>';
+
+  var b=document.getElementById("burger"), m=document.getElementById("menu");
+  b.addEventListener("click",function(){
+    var o=m.classList.toggle("open");
+    b.setAttribute("aria-expanded",o);
+    b.setAttribute("aria-label",o?"Đóng menu":"Mở menu");
+  });
+  m.addEventListener("click",function(e){if(e.target.tagName==="A"){m.classList.remove("open");b.setAttribute("aria-expanded","false")}});
 })();
-</script></body></html>
+</script>
+</body>
+</html>
