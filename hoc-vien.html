@@ -305,6 +305,14 @@ function login(cred, onFail) {
 function logout() { Voice.stop(); auth = null; S = { user: null, lessons: {}, prog: { _done: {}, res: {} }, subs: [], tab: "lessons" }; ssSet("yle_cred", null); renderLogin(); }
 function refresh() { login(auth, function (m) { alert(m); }); }
 
+var EXAMS = [
+  { file: "de-thi-tieng-anh-4-hk1-de-01.html", n: 1, title: "Đề 01 - Tiếng Anh 4 Học kì 1" },
+  { file: "de-thi-tieng-anh-4-hk1-de-02.html", n: 2, title: "Đề 02 - Tiếng Anh 4 Học kì 1" },
+  { file: "de-thi-tieng-anh-4-hk1-de-03.html", n: 3, title: "Đề 03 - Tiếng Anh 4 Học kì 1" },
+  { file: "de-thi-tieng-anh-4-hk1-de-04.html", n: 4, title: "Đề 04 - Tiếng Anh 4 Học kì 1" },
+  { file: "de-thi-tieng-anh-4-hk1-de-05.html", n: 5, title: "Đề 05 - Tiếng Anh 4 Học kì 1" }
+];
+
 /* ================= trang chủ học viên ================= */
 function renderHome() {
   var u = S.user, list = lessonList(), done = list.filter(function (l) { return S.prog._done[l.id]; }).length;
@@ -313,7 +321,7 @@ function renderHome() {
       el("button", { class: "btn ghost sm", onclick: refresh }, ["Làm mới"]), el("button", { class: "btn ghost sm", onclick: logout }, ["Đăng xuất"])]),
     u.note ? el("div", { class: "cm", text: "Cô nhắn: " + u.note }) : null
   ]);
-  var tabs = el("div", { class: "tabs", role: "tablist" }, [["lessons", "Bài học"], ["subs", "Bài đã nộp"]].map(function (t) {
+  var tabs = el("div", { class: "tabs", role: "tablist" }, [["lessons", "Bài học"], ["exams", "Luyện đề"], ["subs", "Bài đã nộp"]].map(function (t) {
     return el("button", { role: "tab", class: S.tab === t[0] ? "on" : "", onclick: function () { S.tab = t[0]; renderHome(); } }, [t[1]]);
   }));
   var body = el("div", {});
@@ -330,6 +338,14 @@ function renderHome() {
         l.level ? el("span", { class: "tag " + l.level, text: l.level }) : null]));
     });
     if (list.length) body.appendChild(el("p", { class: "mute", text: "Cô sẽ mở thêm bài mới theo từng tuần." }));
+  } else if (S.tab === "exams") {
+    body.appendChild(el("p", { class: "mute", text: "Các đề luyện tập Tiếng Anh lớp 4 - Học kì 1. Em nghe, làm bài và xem kết quả ngay trên máy. Em làm lại nhiều lần được nhé." }));
+    EXAMS.forEach(function (x) {
+      body.appendChild(el("a", { class: "lcard", href: x.file, style: "text-decoration:none;color:inherit" }, [
+        el("span", { class: "n", text: String(x.n) }),
+        el("span", { class: "sp" }, [el("b", { text: x.title }), el("div", { class: "mute", text: "Có phần nghe · Làm trực tiếp trên điện thoại" })]),
+        el("span", { class: "tag Starters", text: "Làm bài" })]));
+    });
   } else {
     if (!S.subs.length) body.appendChild(el("p", { class: "mute", text: "Em chưa nộp bài nào." }));
     S.subs.forEach(function (s) {
