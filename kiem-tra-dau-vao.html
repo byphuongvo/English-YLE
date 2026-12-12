@@ -1,7 +1,5 @@
-<!doctype html>
-<html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Đề kiểm tra đầu vào YLE</title>
+<!doctype html><html lang="vi"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kiểm tra đầu vào - Starters, Movers, Flyers</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap">
 <style>
@@ -46,7 +44,7 @@ button{font:inherit;cursor:pointer}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:20px 8px}
 .brand{font-family:var(--font-display);font-weight:600;font-size:1.05rem;display:flex;align-items:center;gap:10px}
-.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
+.toplink{color:var(--muted);font-weight:700;text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
 .tab{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:7px;font-weight:700}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 
@@ -137,20 +135,15 @@ td.num{text-align:center}
 textarea.copybox{width:100%;min-height:110px;font:.85rem/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .toast{font-weight:700;color:var(--good);min-height:1.4em}
 @media (prefers-reduced-motion:no-preference){.panel,.q{animation:rise .25s ease both}@keyframes rise{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
-body.embed .top{display:none}
-body.embed .wrap{padding-top:8px}
 </style>
-</head><body>
+
 <div class="wrap">
   <header class="top">
     <div class="brand">
       <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 5.5V12c0 5-4 8.500-9 10C7 20.500 3 17 3 12V5.500Z" fill="var(--accent)"/></svg>
-      Đề kiểm tra đầu vào YLE
+      Kiểm tra đầu vào
     </div>
-    <div class="tabs" role="tablist" aria-label="Chế độ">
-      <button class="tab" role="tab" id="tabStudent" aria-selected="true">Làm bài</button>
-      <button class="tab" role="tab" id="tabTeacher" aria-selected="false">Kết quả lớp</button>
-    </div>
+    <a class="toplink" href="index.html">← Trang chủ</a>
   </header>
 
   <!-- INTRO -->
@@ -172,11 +165,14 @@ body.embed .wrap{padding-top:8px}
         <label class="f" for="inCls">Lớp hoặc tuổi
           <input type="text" id="inCls" autocomplete="off" placeholder="Lớp 3 / 8 tuổi">
         </label>
+        <label class="f" for="inContact" style="grid-column:1/-1">Số điện thoại hoặc Zalo của phụ huynh (không bắt buộc)
+          <input type="text" id="inContact" autocomplete="off" placeholder="Để cô liên hệ báo kết quả và tư vấn lớp">
+        </label>
       </div>
       <ul class="rules">
         <li>Phần nghe được phát tối đa 2 lần. Bật âm thanh của máy trước khi bắt đầu.</li>
         <li>Mỗi câu chọn 1 đáp án. Câu bỏ trống tính là chưa đúng.</li>
-        <li>Thời gian gợi ý: 20 đến 25 phút.</li>
+        <li>Thời gian gợi ý: 20 đến 25 phút. Bài làm xong được gửi thẳng cho cô giáo.</li>
       </ul>
       <div class="row">
         <button class="btn" id="btnStart" disabled>Bắt đầu làm bài</button>
@@ -198,31 +194,6 @@ body.embed .wrap{padding-top:8px}
   <!-- RESULT -->
   <main id="vResult" class="stack" hidden></main>
 
-  <!-- TEACHER -->
-  <main id="vTeacher" class="stack" hidden>
-    <section class="panel stack">
-      <h2>Kết quả cả lớp</h2>
-      <p class="muted small">Kết quả lưu trên trình duyệt của thiết bị này. Nếu cho học viên làm trên nhiều máy, bấm "Sao chép kết quả" ở mỗi máy rồi dán vào Google Sheets.</p>
-      <div class="tablewrap"><table id="tbl"><thead><tr><th>Họ tên</th><th>Lớp/tuổi</th><th>Starters</th><th>Movers</th><th>Flyers</th><th>Xếp level</th><th>Thời gian</th></tr></thead><tbody id="tbody"></tbody></table></div>
-      <p class="muted" id="emptyMsg" hidden>Chưa có bài nào. Học viên làm xong, kết quả sẽ hiện ở đây.</p>
-      <div class="row">
-        <button class="btn small" id="btnCopyAll">Sao chép bảng</button>
-        <button class="btn small ghost" id="btnClear">Xóa tất cả</button>
-        <span class="toast" id="toastT" role="status"></span>
-      </div>
-      <div id="copyHostT"></div>
-    </section>
-    <section class="panel stack">
-      <h3>Quy tắc xếp level</h3>
-      <div class="rulebox">
-        <p>Một phần được tính là đạt khi đúng từ 7/10 câu.</p>
-        <p>Chưa đạt Starters: dưới 4/10 xếp Pre-Starters, từ 4 đến 6 xếp Starters.</p>
-        <p>Đạt Starters, chưa đạt Movers: xếp Movers. Đạt Movers, chưa đạt Flyers: xếp Flyers.</p>
-        <p>Đạt cả 3 phần: xếp Flyers+, chuyển sang ôn Flyers nâng cao và luyện đề khảo sát.</p>
-        <p>Đề chưa kiểm tra kỹ năng Nói và Viết. Với bé ở ranh giới giữa hai level, nên hỏi đáp trực tiếp 2 đến 3 phút để xác nhận.</p>
-      </div>
-    </section>
-  </main>
 </div>
 
 <script>
@@ -292,7 +263,7 @@ var LEVEL_INFO={
   "Flyers+":{c:"var(--lvl2)",tip:"Đạt cả 3 phần. Phù hợp ôn Flyers nâng cao và bắt đầu luyện đề khảo sát vào lớp 6 với tỷ lệ thời gian lớn hơn."}
 };
 
-var STORE="yle-placement-results-v1";
+var API_URL="https://script.google.com/macros/s/AKfycbzIUFqCdDuiQ84D_pi4RO_HowyWcSWmdx_Yk95F0Jt6Bu_y6XYwDsJe75hxo5Wzfe95bA/exec";
 var state={name:"",cls:"",sec:0,answers:{},plays:{},last:null};
 
 function $(id){return document.getElementById(id);}
@@ -329,27 +300,12 @@ function status(sc){
 }
 window.__yle={scoreAll:scoreAll,place:place,QUESTIONS:QUESTIONS};
 
-/* ---------- storage ---------- */
-function loadAll(){try{var r=localStorage.getItem(STORE);return r?JSON.parse(r):[];}catch(e){return [];}}
-function saveAll(a){try{localStorage.setItem(STORE,JSON.stringify(a));}catch(e){}}
-
 /* ---------- views ---------- */
-var views=["vIntro","vTest","vResult","vTeacher"];
+var views=["vIntro","vTest","vResult"];
 function show(id){
   views.forEach(function(v){$(v).hidden=(v!==id);});
-  var teacher=(id==="vTeacher");
-  $("tabStudent").setAttribute("aria-selected",String(!teacher));
-  $("tabTeacher").setAttribute("aria-selected",String(teacher));
   window.scrollTo(0,0);
 }
-var lastStudentView="vIntro";
-$("tabStudent").addEventListener("click",function(){show(lastStudentView);});
-$("tabTeacher").addEventListener("click",function(){
-  if(!$("vTeacher").hidden)return;
-  for(var i=0;i<3;i++){if(!$(views[i]).hidden){lastStudentView=views[i];}}
-  renderTeacher();show("vTeacher");
-});
-
 /* ---------- intro ---------- */
 function syncStart(){
   var ok=$("inName").value.trim().length>0;
@@ -359,9 +315,9 @@ function syncStart(){
 $("inName").addEventListener("input",syncStart);
 $("btnStart").addEventListener("click",function(){
   state.name=$("inName").value.trim();
-  state.cls=$("inCls").value.trim();
+  state.cls=$("inCls").value.trim();state.contact=$("inContact").value.trim();
   state.sec=0;state.answers={};state.plays={};
-  renderSection();show("vTest");lastStudentView="vTest";
+  renderSection();show("vTest");
 });
 
 /* ---------- test ---------- */
@@ -425,19 +381,7 @@ $("qlist").addEventListener("click",function(e){
   refreshPlayer(id);
   speak(q.say,id);
 });
-var AUC={},curA=null;
-function hash(s){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return(h>>>0).toString(36)}
-function aid(t){var key=JSON.stringify({segs:[{v:"f",t:t}],s:0});return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,26)+"-"+hash(key)}
 function speak(text,id){
-  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
-  if(curA){try{curA.pause()}catch(e){}}
-  var a=AUC[text]||(AUC[text]=new Audio("audio/"+aid(text)+".mp3"));curA=a;
-  var done=false;function fb(){if(done)return;done=true;speakTts(text,id)}
-  a.onerror=fb;
-  try{a.currentTime=0}catch(e){}
-  var p=a.play();if(p&&p.catch){p.catch(fb)}
-}
-function speakTts(text,id){
   try{
     var synth=window.speechSynthesis;
     if(!synth||typeof SpeechSynthesisUtterance==="undefined"){throw new Error("no tts");}
@@ -460,25 +404,6 @@ $("btnNext").addEventListener("click",function(){
 });
 $("btnStop").addEventListener("click",function(){finish();});
 
-
-/* ---------- gửi kết quả về cho cô (khi mở từ trang chủ, đã đăng nhập) ---------- */
-var API_URL='https://script.google.com/macros/s/AKfycbzIUFqCdDuiQ84D_pi4RO_HowyWcSWmdx_Yk95F0Jt6Bu_y6XYwDsJe75hxo5Wzfe95bA/exec';
-function sess(){try{return JSON.parse(localStorage.getItem("yle-session")||"null")}catch(e){return null}}
-function api(o){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()})}
-function postResult(rec,r,p){
-  var s=sess();
-  if(s){try{localStorage.setItem("yle-placement-done:"+s.name+"|"+s.code,JSON.stringify({level:p.level,time:rec.time}))}catch(e){}}
-  if(!s||!API_URL){return}
-  var total=r.s[0]+r.s[1]+r.s[2],sk=[];
-  for(var k in SKILLS){sk.push(SKILLS[k]+" "+r.skills[k][0]+"/"+r.skills[k][1])}
-  var text="Xếp level: "+p.level+(p.stage?" ("+p.stage+")":"")+"\nStarters "+r.s[0]+"/10, Movers "+r.s[1]+"/10, Flyers "+r.s[2]+"/10\nTheo kỹ năng: "+sk.join(", ")+(p.flag?"\nLưu ý: "+p.flag:"")+(rec.cls?"\nLớp/tuổi: "+rec.cls:"");
-  var base={name:s.name,code:s.code};
-  Promise.all([
-    api(Object.assign({action:"lr_result",key:"placement",title:"Kiểm tra đầu vào",score:total,total:30,attempts:1},base)),
-    api(Object.assign({action:"lr_submit",key:"placement",title:"Kiểm tra đầu vào",kind:"placement",text:text,score:p.level},base))
-  ]).then(function(rs){state.last.sent=rs.every(function(x){return x&&x.ok});showSent()}).catch(function(){state.last.sent=false;showSent()});
-}
-function showSent(){var e=document.getElementById("sentMsg");if(!e||!state.last)return;var v=state.last.sent;e.className="note";e.textContent=v===true?"Đã gửi kết quả cho cô.":(v===false?"Chưa gửi được kết quả cho cô. Em chụp màn hình trang này gửi cô nhé.":"Đang gửi kết quả cho cô...")}
 /* ---------- result ---------- */
 function shieldSvg(on,color){
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 5.500V12c0 5-4 8.500-9 10C7 20.500 3 17 3 12V5.500Z" fill="'+(on?color:'none')+'" stroke="'+color+'" stroke-width="1.800" stroke-linejoin="round"/></svg>';
@@ -490,18 +415,24 @@ function shields(score,color){
 }
 function finish(){
   var r=scoreAll(state.answers),p=place(r.s[0],r.s[1],r.s[2]);
-  var rec={name:state.name,cls:state.cls,s:r.s[0],m:r.s[1],f:r.s[2],level:p.level,
-    time:new Date().toLocaleString("vi-VN",{hour12:false})};
-  var all=loadAll();all.push(rec);saveAll(all);
-  state.last={rec:rec,r:r,p:p,sent:null};
-  postResult(rec,r,p);
-  window.speechSynthesis&&window.speechSynthesis.cancel&&window.speechSynthesis.cancel();if(curA){try{curA.pause()}catch(e){}}
-  renderResult();show("vResult");lastStudentView="vResult";
+  var rec={name:state.name,cls:state.cls,s:r.s[0],m:r.s[1],f:r.s[2],level:p.level};
+  state.last={rec:rec,r:r,p:p,sent:"sending"};
+  var replays=0;Object.keys(state.plays).forEach(function(k){if(state.plays[k]>1)replays++;});
+  var body=JSON.stringify({action:"lr_pt_submit",name:state.name,cls:state.cls,contact:state.contact,s:r.s[0],m:r.s[1],f:r.s[2],level:p.level,skills:r.skills,replays:replays,answers:state.answers});
+  fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body}).then(function(x){return x.json();}).then(function(j){
+    state.last.sent=j&&j.ok?"ok":"fail";setSent();
+  }).catch(function(){state.last.sent="fail";setSent();});
+  window.speechSynthesis&&window.speechSynthesis.cancel&&window.speechSynthesis.cancel();
+  renderResult();show("vResult");
+}
+function setSent(){
+  var b=$("sentBox");if(!b||!state.last)return;
+  var m={sending:"Đang gửi bài cho cô...",ok:"Đã gửi bài cho cô giáo.",fail:"Chưa gửi được bài cho cô (mạng yếu?). Em chụp màn hình kết quả này gửi cô nhé."};
+  b.textContent=m[state.last.sent]||"";
 }
 function renderResult(){
   var d=state.last,rec=d.rec,r=d.r,p=d.p,info=LEVEL_INFO[p.level];
   var h='<section class="panel stack">';
-  h+='<div id="sentMsg" class="note"'+(sess()?'':' hidden')+'>Đang gửi kết quả cho cô...</div>';
   h+='<div class="badgeRow"><svg class="bigShield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 5.500V12c0 5-4 8.500-9 10C7 20.500 3 17 3 12V5.500Z" fill="'+info.c+'"/></svg>';
   h+='<div><div class="muted small">'+esc(rec.name)+(rec.cls?' · '+esc(rec.cls):'')+'</div><div class="levelName" style="color:'+info.c+'">'+esc(p.level)+'</div>';
   if(p.stage)h+='<div class="muted">'+esc(p.stage.charAt(0).toUpperCase()+p.stage.slice(1))+'</div>';
@@ -524,73 +455,19 @@ function renderResult(){
   });
   h+='</section>';
 
-  h+='<section class="panel stack"><div class="row"><button class="btn" id="btnCopyOne">Sao chép kết quả</button><button class="btn ghost" id="btnReview">Xem đáp án</button><button class="btn ghost" id="btnAgain">Bạn tiếp theo</button><span class="toast" id="toastR" role="status"></span></div><div id="copyHostR"></div><div class="review" id="reviewBox" hidden></div></section>';
+  h+='<section class="panel stack"><div class="note" id="sentBox" style="background:var(--bg);color:var(--ink)"></div><p class="muted small">Cô sẽ xem bài của em và liên hệ tư vấn lớp phù hợp. Đáp án không hiện ở đây để bạn khác vẫn làm bài công bằng.</p><div class="row"><a class="btn ghost" href="index.html" style="text-decoration:none">Về trang chủ</a><button class="btn ghost" id="btnAgain">Bạn tiếp theo</button></div></section>';
   $("vResult").innerHTML=h;
 
-  $("btnCopyOne").addEventListener("click",function(){copyText(rowText(rec),"toastR","copyHostR");});
-  $("btnReview").addEventListener("click",function(){
-    var box=$("reviewBox");
-    if(!box.hidden){box.hidden=true;$("btnReview").textContent="Xem đáp án";return;}
-    box.innerHTML=QUESTIONS.map(function(q,i){
-      var a=state.answers[q.id],ok=a===q.answer;
-      return '<div class="rv">'+(i+1)+'. '+esc(q.text)+' <span class="'+(ok?'ok':'no')+'">'+(ok?'Đúng':'Chưa đúng')+'</span>'+(ok?'':'<br>Đáp án: <b>'+esc(q.options[q.answer])+'</b>'+(a===undefined?' (bỏ trống)':' (em chọn: '+esc(q.options[a])+')'))+'</div>';
-    }).join("");
-    box.hidden=false;$("btnReview").textContent="Ẩn đáp án";
-  });
+  setSent();
   $("btnAgain").addEventListener("click",function(){
-    $("inName").value="";$("inCls").value="";syncStart();
+    $("inName").value="";$("inCls").value="";$("inContact").value="";syncStart();
     state.answers={};state.plays={};state.last=null;
-    show("vIntro");lastStudentView="vIntro";
+    show("vIntro");
   });
 }
 
-/* ---------- copy ---------- */
-function rowText(r){return [r.name,r.cls,r.s,r.m,r.f,r.level,r.time].join("\t");}
-function copyText(text,toastId,hostId){
-  var t=$(toastId),host=$(hostId);
-  host.innerHTML="";
-  function fallback(){
-    host.innerHTML='<textarea class="copybox" readonly aria-label="Nội dung cần sao chép"></textarea>';
-    var ta=host.firstChild;ta.value=text;ta.focus();ta.select();
-    t.textContent="Chọn toàn bộ và sao chép thủ công.";
-  }
-  try{
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){t.textContent="Đã sao chép";setTimeout(function(){t.textContent="";},2500);},fallback);
-    }else{fallback();}
-  }catch(e){fallback();}
-}
-
-/* ---------- teacher ---------- */
-function renderTeacher(){
-  var all=loadAll();
-  $("emptyMsg").hidden=all.length>0;
-  $("tbl").parentNode.hidden=all.length===0;
-  $("btnCopyAll").disabled=all.length===0;
-  $("btnClear").disabled=all.length===0;
-  $("tbody").innerHTML=all.map(function(r){
-    return '<tr><td>'+esc(r.name)+'</td><td>'+esc(r.cls)+'</td><td class="num">'+r.s+'/10</td><td class="num">'+r.m+'/10</td><td class="num">'+r.f+'/10</td><td><b>'+esc(r.level)+'</b></td><td>'+esc(r.time)+'</td></tr>';
-  }).join("");
-}
-$("btnCopyAll").addEventListener("click",function(){
-  var head=["Họ tên","Lớp/tuổi","Starters","Movers","Flyers","Xếp level","Thời gian"].join("\t");
-  copyText([head].concat(loadAll().map(rowText)).join("\n"),"toastT","copyHostT");
-});
-var clearTimer=null;
-$("btnClear").addEventListener("click",function(){
-  var b=$("btnClear");
-  if(b.getAttribute("data-arm")==="1"){
-    saveAll([]);renderTeacher();
-    b.removeAttribute("data-arm");b.textContent="Xóa tất cả";clearTimeout(clearTimer);return;
-  }
-  b.setAttribute("data-arm","1");b.textContent="Bấm lần nữa để xóa";
-  clearTimer=setTimeout(function(){b.removeAttribute("data-arm");b.textContent="Xóa tất cả";},4000);
-});
-
-/* mở từ trang chủ: ẩn thanh trên, điền sẵn tên đã đăng nhập */
-if(/[?&]embed=1/.test(location.search)){document.body.classList.add("embed");}
-(function(){var s=sess();if(s&&s.name){$("inName").value=s.name;$("inName").readOnly=true;}})();
 syncStart();
 })();
 </script>
+
 </body></html>
