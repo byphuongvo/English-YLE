@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Học viên | Lớp tiếng Anh Starters, Movers, Flyers</title>
+<meta name="description" content="Học viên đăng nhập bằng họ tên và mã lớp để học bài, làm bài và nộp bài.">
+<meta name="theme-color" content="#4263eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+{{HEADER}}
+<div class="pagehead">
+  <div class="wrap">
+    <span class="tag">Dành cho học viên</span>
+    <h1>Vào học</h1>
+    <p>Đăng nhập bằng họ tên và mã lớp để học bài, làm bài và nộp bài.</p>
+  </div>
+</div>
+
+<main id="noi-dung" class="wrap pull" style="padding-bottom:60px">
+
+  <!-- Đăng nhập -->
+  <section id="loginView" class="panel narrow">
+    <h2>Đăng nhập</h2>
+    <p class="sub">Mã lớp do cô cung cấp.</p>
+    <form id="loginForm" novalidate>
+      <div id="loginErr" class="alert err" role="alert" hidden></div>
+      <label class="field"><span>Họ và tên của em</span>
+        <input type="text" id="name" autocomplete="name" maxlength="80" required>
+        <small>Em nhập đúng như lần đầu để cô nhận ra bài của em.</small></label>
+      <label class="field"><span>Mã lớp</span>
+        <input type="text" id="code" autocomplete="off" autocapitalize="characters" maxlength="20" required style="text-transform:uppercase"></label>
+      <button class="btn pri block" id="loginBtn" type="submit">Vào học</button>
+    </form>
+  </section>
+
+  <!-- Danh sách bài -->
+  <section id="homeView" hidden>
+    <div class="panel">
+      <div class="topline">
+        <div class="who" id="who"></div>
+        <div style="display:flex;gap:8px"><button class="btn out sm" id="refreshBtn" type="button">Làm mới</button><button class="btn out sm" id="logoutBtn" type="button">Đăng xuất</button></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Mục của em">
+        <button role="tab" id="tabTodo" aria-selected="true" aria-controls="listBox">Bài của em</button>
+        <button role="tab" id="tabDone" aria-selected="false" aria-controls="listBox">Kết quả</button>
+      </div>
+      <div id="listBox" role="tabpanel" class="list"></div>
+    </div>
+  </section>
+
+  <!-- Làm bài -->
+  <section id="workView" hidden>
+    <div class="panel">
+      <button class="btn out sm" id="backBtn" type="button">← Các bài của em</button>
+      <div id="workHead" class="mt"></div>
+      <form id="workForm" novalidate>
+        <div id="workBox"></div>
+        <div id="workErr" class="alert err" role="alert" hidden></div>
+        <div id="workActs"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+{{FOOTER}}
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
