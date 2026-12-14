@@ -334,7 +334,7 @@ function renderHome() {
     if (!S.subs.length) body.appendChild(el("p", { class: "mute", text: "Em chưa nộp bài nào." }));
     S.subs.forEach(function (s) {
       var id = String(s.key).split(":")[0], L = S.lessons[id];
-      body.appendChild(el("div", { class: "q" }, [el("b", { text: (L ? L.title : id) + (/:speak$/.test(s.key) ? " · bài nói" : " · bài viết") }), el("div", { class: "mute", text: s.at }), s.comment ? el("div", { class: "cm", text: "Cô nhận xét: " + s.comment }) : el("div", { class: "mute", text: "Cô chưa nhận xét." })]));
+      body.appendChild(el("div", { class: "q" }, [el("b", { text: (L ? L.title : id) + (/:speak$/.test(s.key) ? " · bài nói" : /:ask:/.test(s.key) ? " · câu hỏi" : " · bài viết") }), el("div", { class: "mute", text: s.at }), s.comment ? el("div", { class: "cm", text: "Cô nhận xét: " + s.comment }) : el("div", { class: "mute", text: "Cô chưa nhận xét." })]));
     });
   }
   mount(el("div", {}, [head, el("div", { class: "card" }, [tabs, body])]));
@@ -344,17 +344,17 @@ function renderHome() {
 function openLesson(id, tab) {
   var L = S.lessons[id]; if (!L) { renderHome(); return; }
   Voice.stop();
-  var T = [["learn", "📖 Học"]];
-  if (L.slides && L.slides.length) T.push(["slides", "🖼 Slide"]);
-  if (L.activities && L.activities.length) T.push(["act", "🎯 Hoạt động"]);
+  var T = [["content", "📖 Nội dung bài học"]], tt = L.teach || {};
+  if ((tt.vocab || []).length || (tt.grammar || []).length || (L.activities && L.activities.length)) T.push(["practice", "🎯 Rèn luyện"]);
   if (L.video && L.video.url) T.push(["video", "🎬 Video"]);
   if (L.games && L.games.length) T.push(["games", "🎮 Chơi"]);
   if (L.quiz && L.quiz.length) T.push(["quiz", "✅ Kiểm tra"]);
   if (L.homework && (L.homework.write || L.homework.speak)) T.push(["hw", "✍️ Nộp bài"]);
-  tab = tab || "learn";
+  T.push(["ask", "💬 Hỏi cô"]);
+  tab = tab || "content";
   var body = el("div", {});
   var bar = el("div", { class: "tabs", role: "tablist" }, T.map(function (t) { return el("button", { role: "tab", class: t[0] === tab ? "on" : "", onclick: function () { openLesson(id, t[0]); } }, [t[1]]); }));
-  var R = { learn: tLearn, slides: tSlides, act: tAct, video: tVideo, games: tGames, quiz: tQuiz, hw: tHw }[tab];
+  var R = { content: tContent, practice: tPractice, video: tVideo, games: tGames, quiz: tQuiz, hw: tHw, ask: tAsk }[tab] || tContent;
   R(L, body);
   var isDone = !!S.prog._done[id];
   var doneBtn = el("button", { class: "btn " + (isDone ? "ghost" : "green"), onclick: function () { if (S.prog._done[id]) delete S.prog._done[id]; else S.prog._done[id] = Date.now(); save(); openLesson(id, tab); } }, [isDone ? "✓ Đã học xong (bấm để bỏ)" : "✓ Em đã học xong bài này"]);
@@ -366,6 +366,15 @@ function openLesson(id, tab) {
   ]));
 }
 
+function tContent(L, b) {
+  tLearn(L, b);
+  if (L.slides && L.slides.length) { b.appendChild(el("h3", { text: "🖼 Slide bài giảng", style: "margin-top:22px" })); var s = el("div", {}); b.appendChild(s); tSlides(L, s); }
+}
+function tPractice(L, b) {
+  var t = L.teach || {};
+  if ((t.vocab || []).length || (t.grammar || []).length) { b.appendChild(el("h3", { text: "🗂 Thẻ từ và mẫu câu" })); var c = el("div", {}); b.appendChild(c); tCards(L, c); }
+  if (L.activities && L.activities.length) { b.appendChild(el("h3", { text: "🎯 Hoạt động", style: "margin-top:22px" })); var a = el("div", {}); b.appendChild(a); tAct(L, a); }
+}
 function tLearn(L, b) {
   if (L.objectives && L.objectives.length) b.appendChild(el("div", { class: "q" }, [el("b", { text: "Hôm nay em sẽ học" }), el("ul", { class: "clean" }, L.objectives.map(function (o) { return el("li", { text: o }); }))]));
   var t = L.teach || {};
@@ -388,7 +397,7 @@ function tSlides(L, b) {
   function draw() {
     var s = L.slides[i], im = safeUrl(s.image);
     box.textContent = ""; dots.textContent = "";
-    box.appendChild(el("div", { class: "slide" }, [s.title ? el("h3", { text: s.title }) : null, im ? el("img", { src: im, alt: "" }) : null, s.body ? el("div", { class: "body", text: s.body }) : null, (s.speak || s.title) ? sayBtn(s.speak || s.title, s.audio) : null]));
+    box.appendChild(el("div", { class: "slide" }, [s.title ? el("h3", { text: s.title }) : null, im ? el("img", { src: im, alt: "" }) : null, s.video ? vidBox(s.video, s.title) : null, s.body ? el("div", { class: "body", text: s.body }) : null, (s.speak || s.title) ? sayBtn(s.speak || s.title, s.audio) : null]));
     L.slides.forEach(function (_, k) { dots.appendChild(el("i", { class: k === i ? "on" : "" })); });
     prev.disabled = i === 0; next.disabled = i === L.slides.length - 1;
   }
@@ -419,6 +428,7 @@ function questions(b, items, key, title) {
   items.forEach(function (it, qi) {
     var box = el("div", { class: "q" }), locked = false;
     box.appendChild(el("div", { class: "t" }, [el("span", { text: (qi + 1) + ". " + it.q }), it.speak ? sayBtn(it.speak, it.audio) : null]));
+    if (safeUrl(it.img)) box.appendChild(el("img", { src: safeUrl(it.img), alt: "", style: "max-width:100%;max-height:160px;border-radius:12px;margin:8px 0" }));
     (it.options || []).forEach(function (o, oi) {
       var btn = el("button", { class: "opt", type: "button" }, [el("b", { text: "ABCD".charAt(oi) }), el("span", { text: o })]);
       btn.addEventListener("click", function () {
@@ -437,14 +447,14 @@ function questions(b, items, key, title) {
 function tQuiz(L, b) { b.appendChild(el("p", { class: "mute", text: "Bấm vào đáp án em chọn. Điểm cao nhất sẽ được lưu cho cô." })); questions(b, L.quiz, L.id + ":quiz", L.title + " - Kiểm tra"); }
 
 /* ---------- game ---------- */
-var GT = { match: "🔗 Nối cặp", memory: "🃏 Lật thẻ", quiz: "❓ Trắc nghiệm", fill: "✏️ Điền từ" };
+var GT = { match: "🔗 Nối cặp", memory: "🃏 Lật thẻ", quiz: "❓ Trắc nghiệm", fill: "✏️ Điền từ", yesno: "👍 Đúng/Sai", order: "🔀 Sắp xếp câu", type: "⌨️ Gõ câu" };
 function tGames(L, b) {
   var cur = 0, host = el("div", {}), pick = el("div", { class: "row", style: "margin-bottom:12px" });
   function draw() {
     pick.textContent = ""; host.textContent = "";
     L.games.forEach(function (g, i) { pick.appendChild(el("button", { class: "btn sm" + (i === cur ? "" : " ghost"), onclick: function () { Voice.stop(); cur = i; draw(); } }, [(GT[g.type] || g.type) + (g.title ? ": " + g.title : "")])); });
     var g = L.games[cur], key = L.id + ":game" + cur, title = L.title + " - " + (g.title || g.type);
-    ({ match: gMatch, memory: gMemory, quiz: function (g, h) { questions(h, g.items || [], key, title); }, fill: gFill }[g.type] || function (g, h) { h.appendChild(el("p", { class: "mute", text: "Game này chưa hỗ trợ." })); })(g, host, key, title);
+    ({ match: gMatch, memory: gMemory, quiz: function (g, h) { questions(h, g.items || [], key, title); }, fill: gFill, yesno: gYesNo, order: gOrder, type: gType }[g.type] || function (g, h) { h.appendChild(el("p", { class: "mute", text: "Game này chưa hỗ trợ." })); })(g, host, key, title);
   }
   b.appendChild(pick); b.appendChild(host); draw();
 }
@@ -500,6 +510,76 @@ function gFill(g, h, key, title) {
     });
     res.textContent = "Em đúng " + ok + "/" + rows.length + (ok === rows.length ? " 🎉" : ""); record(key, title, ok, rows.length);
   } }, ["Kiểm tra"])); h.appendChild(res);
+}
+
+/* ---------- video theo slide, thẻ từ, trò chơi mới, hỏi cô ---------- */
+function vidBox(u, title) {
+  u = String(u || ""); var m = u.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/), box = el("div", { class: "vid", style: "width:100%" });
+  if (m) box.appendChild(el("iframe", { src: "https://www.youtube-nocookie.com/embed/" + m[1] + "?rel=0", title: title || "Video", allow: "accelerometer; encrypted-media; picture-in-picture", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" }));
+  else if (/^https:\/\/.+\.(mp4|webm)(\?.*)?$/i.test(u)) box.appendChild(el("video", { src: u, controls: true, playsinline: true }));
+  else return null;
+  return box;
+}
+function tCards(L, b) {
+  var t = L.teach || {}, cs = (t.vocab || []).map(function (v) {
+    var im = safeUrl(v.img);
+    return { f: [v.emoji ? el("div", { text: v.emoji, style: "font-size:56px;line-height:1.1" }) : null, im ? el("img", { src: im, alt: "", style: "max-height:120px;border-radius:12px" }) : null, el("h3", { text: v.en, style: "margin:6px 0;font-size:30px" }), sayBtn(v.en, v.audio)],
+      k: [el("h3", { text: v.vi || "", style: "font-size:28px;margin:6px 0" }), v.ipa ? el("div", { class: "mute", text: v.ipa }) : null] };
+  }).concat((t.grammar || []).map(function (g) {
+    return { f: [el("div", { class: "mute", text: "Mẫu câu" }), el("h3", { text: g.rule, style: "font-size:24px;margin:6px 0" })],
+      k: (g.examples || []).map(function (x) { return el("div", { class: "row", style: "justify-content:center;margin-top:6px" }, [sayBtn(x), el("span", { text: x })]); }) };
+  }));
+  var i = 0, back = false, box = el("div", { class: "slide", style: "cursor:pointer", tabindex: "0", role: "button" }), cnt = el("div", { class: "mute", style: "text-align:center;margin:8px 0" });
+  function draw() { var c = cs[i]; box.textContent = ""; (back ? c.k : c.f).forEach(function (n) { if (n) box.appendChild(n); }); cnt.textContent = (i + 1) + "/" + cs.length + (back ? " · bấm thẻ để lật lại" : " · bấm thẻ để xem nghĩa"); prev.disabled = i === 0; next.disabled = i === cs.length - 1; }
+  function flip() { back = !back; draw(); }
+  box.addEventListener("click", flip); box.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  var prev = el("button", { class: "btn ghost", onclick: function () { Voice.stop(); i--; back = false; draw(); } }, ["← Trước"]), next = el("button", { class: "btn", onclick: function () { Voice.stop(); i++; back = false; draw(); } }, ["Sau →"]);
+  b.appendChild(box); b.appendChild(cnt); b.appendChild(el("div", { class: "row", style: "justify-content:center" }, [prev, next])); draw();
+}
+function gYesNo(g, h, key, title) {
+  questions(h, (g.items || []).map(function (x) { return { q: x.q, img: x.img, speak: x.speak, audio: x.audio, options: ["Yes ✔", "No ✘"], answer: /^(y|t|đ)/i.test(String(x.answer)) ? 0 : 1 }; }), key, title);
+}
+function gType(g, h, key, title) {
+  gFill({ items: (g.items || []).map(function (x) { return { q: x.q + " ___", answer: x.answer, hint: x.hint }; }) }, h, key, title);
+}
+function gOrder(g, h, key, title) {
+  var items = g.items || [], done = 0, right = 0, res = el("div", { class: "score", "aria-live": "polite" });
+  h.appendChild(el("p", { class: "mute", text: "Bấm từng từ để xếp thành câu đúng. Bấm lại từ đã xếp để bỏ ra." }));
+  items.forEach(function (it, qi) {
+    var ans = String(it.answer).trim(), line = el("div", { style: "min-height:52px;display:flex;flex-wrap:wrap;gap:8px;padding:8px;border:2px dashed var(--line);border-radius:14px;margin:8px 0" }), pool = el("div", { style: "display:flex;flex-wrap:wrap;gap:8px" }), mark = el("span", {}), locked = false;
+    var box = el("div", { class: "q" }, [el("div", { class: "t" }, [el("span", { text: (qi + 1) + ". " + (it.q || "Sắp xếp thành câu đúng") }), it.speak ? sayBtn(it.speak, it.audio) : null]), line, pool]);
+    shuffle((it.words || ans.split(/\s+/)).slice()).forEach(function (w) {
+      var t = el("button", { class: "tile", type: "button", style: "min-height:0;padding:8px 12px" }, [w]);
+      t.addEventListener("click", function () { if (!locked) (t.parentNode === pool ? line : pool).appendChild(t); });
+      pool.appendChild(t);
+    });
+    box.appendChild(el("div", { class: "row" }, [el("button", { class: "btn sm", type: "button", onclick: function () {
+      if (locked) return; locked = true;
+      var got = Array.prototype.map.call(line.children, function (c) { return c.textContent; }).join(" "), ok = norm(got) === norm(ans);
+      mark.textContent = ok ? "✓ Đúng rồi!" : "✗ Đáp án: " + ans; mark.className = ok ? "ok" : "err"; done++; if (ok) right++;
+      if (done === items.length) { res.textContent = "Em đúng " + right + "/" + items.length + (right === items.length ? " 🎉" : ""); record(key, title, right, items.length); }
+    } }, ["Kiểm tra"]), mark]));
+    h.appendChild(box);
+  });
+  h.appendChild(res);
+}
+function tAsk(L, b) {
+  var ta = el("textarea", { maxlength: "1000", placeholder: "Em chưa hiểu chỗ nào? Viết câu hỏi cho cô ở đây..." }), msg = el("div", { "aria-live": "polite" }), list = el("div", { style: "margin-top:14px" });
+  function mine() {
+    list.textContent = "";
+    S.subs.filter(function (s) { return String(s.key).indexOf(L.id + ":ask:") === 0; }).forEach(function (s) {
+      list.appendChild(el("div", { class: "q" }, [el("b", { text: "Câu hỏi của em" }), el("div", { text: lsGet("yle_ask_" + s.key, "") }), el("div", { class: "mute", text: s.at }), s.comment ? el("div", { class: "cm", text: "Cô trả lời: " + s.comment }) : el("div", { class: "mute", text: "Cô chưa trả lời." })]));
+    });
+  }
+  b.appendChild(el("p", { class: "mute", text: "Em chưa hiểu chỗ nào trong bài này? Hỏi cô nhé, cô sẽ trả lời ngay ở đây." })); b.appendChild(ta);
+  b.appendChild(el("div", { style: "margin-top:10px" }, [el("button", { class: "btn", onclick: function () {
+    var t = ta.value.trim(); if (!t) { msg.className = "err"; msg.textContent = "Em viết câu hỏi rồi gửi nhé."; return; }
+    var k = L.id + ":ask:" + Date.now().toString(36); msg.className = "mute"; msg.textContent = "Đang gửi...";
+    api("yle_submit", { key: k, title: L.title + " - Hỏi cô", kind: "ask", text: t }).then(function (r) {
+      msg.className = r.ok ? "ok" : "err"; msg.textContent = r.ok ? "Đã gửi cho cô ✓" : (r.error || "Gửi chưa được.");
+      if (r.ok) { lsSet("yle_ask_" + k, t); ta.value = ""; api("yle_subs").then(function (s) { if (s && s.ok) S.subs = s.subs || []; mine(); }); }
+    });
+  } }, ["Gửi câu hỏi"])])); b.appendChild(msg); b.appendChild(list); mine();
 }
 
 /* ---------- nộp bài: viết và ghi âm ---------- */
