@@ -32,6 +32,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute)}
 .drop{border:3px dashed var(--line);border-radius:16px;padding:22px;text-align:center;background:#fafbff;cursor:pointer}.drop.over{border-color:var(--blue);background:var(--bl)}
 .log div{margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--bl);font-size:14px}.log .bad{background:var(--rl);color:var(--rd)}.log .good{background:var(--gl);color:#1d6b3d}
+.rw{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:#fbfcff}
+.rw label{margin:0 0 3px;font-size:12px;color:var(--mute)}.rw textarea{min-height:44px}.ct{display:flex;gap:4px}
+.sec{border-left:6px solid var(--blue);padding-left:14px;margin:22px 0 6px}.sec h2{margin:0}.help{background:var(--bl);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mute);margin:6px 0}
+.gc{border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -117,27 +121,72 @@ function viewStudents() {
   });
 }
 
+var SAMPLE = {"id": "mau1", "week": 1, "day": 1, "level": "Starters", "title": "Ôn tập: School, Hobbies & Last summer", "objectives": ["Nói được mình có thể / không thể làm gì (can / can't)", "Hỏi và trả lời: Where were you last summer? – I was in ...", "Hỏi và trả lời về trường: How many ... are there at your school?"], "teach": {"content": "Hôm nay chúng ta ôn các mẫu câu quen thuộc trong Unit trường học và sở thích.\nEm nghe cô đọc, lật thẻ từ, rồi làm các trò chơi để nhớ lâu hơn.", "vocab": [{"en": "campsite", "vi": "khu cắm trại", "ipa": "/ˈkæmpsaɪt/", "emoji": "⛺"}, {"en": "lemonade", "vi": "nước chanh", "ipa": "/ˌleməˈneɪd/", "emoji": "🍋"}, {"en": "November", "vi": "tháng Mười Một", "ipa": "/nəʊˈvembə/", "emoji": "📅"}, {"en": "guitar", "vi": "đàn ghi-ta", "ipa": "/ɡɪˈtɑː/", "emoji": "🎸"}, {"en": "science", "vi": "môn khoa học", "ipa": "/ˈsaɪəns/", "emoji": "🔬"}, {"en": "bed", "vi": "giường, đi ngủ", "ipa": "/bed/", "emoji": "🛏️"}], "grammar": [{"rule": "I can play the guitar, but I can't swim.", "examples": ["My sister can play the piano.", "He can ride a bike, but he can't swim."]}, {"rule": "Where were you last summer? – I was in Tokyo.", "examples": ["Where were you last summer?", "We were at the campsite last weekend."]}, {"rule": "How many buildings are there at your school?", "examples": ["How many buildings are there at your school?", "There are three buildings."]}]}, "method": {"teacherNotes": "Bài mẫu dựng từ Đề số 2. Dạy khoảng 25 phút: slide 8 phút, thẻ từ 5 phút, trò chơi 12 phút.", "steps": [{"minutes": 8, "name": "Slide", "how": "Cho cả lớp xem slide, bấm nút loa để nghe"}, {"minutes": 5, "name": "Thẻ từ", "how": "Học viên tự lật thẻ"}, {"minutes": 12, "name": "Trò chơi", "how": "Làm lần lượt các trò chơi"}], "materials": ["flashcards", "bảng"]}, "slides": [{"title": "Hello! Today we review", "body": "School · Hobbies · Last summer", "speak": "Hello! Today we review school, hobbies and last summer."}, {"title": "I can play the guitar", "body": "I can play the guitar, but I can't swim.\n🎸 ✔    🏊 ✘", "speak": "I can play the guitar, but I can't swim."}, {"title": "Where were you last summer?", "body": "I was in Tokyo. 🗼", "speak": "Where were you last summer? I was in Tokyo.", "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"}, {"title": "How many buildings are there?", "body": "There are three buildings. 🏫🏫🏫", "speak": "How many buildings are there at your school? There are three buildings."}], "activities": [{"type": "pair", "name": "Hỏi đáp theo cặp", "instructions": "Hỏi bạn: Can you play the guitar? Where were you last summer? rồi trả lời.", "minutes": 5}], "games": [{"type": "match", "title": "Nối từ", "items": [{"a": "campsite", "b": "khu cắm trại"}, {"a": "lemonade", "b": "nước chanh"}, {"a": "November", "b": "tháng Mười Một"}, {"a": "science", "b": "môn khoa học"}]}, {"type": "yesno", "title": "Đúng hay sai?", "items": [{"q": "Ken can swim. (Ken: I can ride a bike and play the guitar, but I can't swim.)", "answer": "no", "speak": "Ken can ride a bike and play the guitar, but he cannot swim."}, {"q": "Ken is from Japan.", "answer": "yes", "speak": "Ken is from Japan."}, {"q": "His birthday is in May.", "answer": "yes"}]}, {"type": "fill", "title": "Điền từ", "items": [{"q": "It's ___ today. (thứ Hai)", "answer": "Monday"}, {"q": "She can play the ___, but she can't swim.", "answer": "guitar"}, {"q": "Our sports day is in ___. (tháng 11)", "answer": "November"}]}, {"type": "order", "title": "Sắp xếp câu", "items": [{"answer": "I have science on Mondays.", "speak": "I have science on Mondays."}, {"answer": "Where is he from?"}, {"answer": "What subjects do you have today?"}]}, {"type": "type", "title": "Gõ nguyên câu trả lời", "items": [{"q": "Where is Ken from?", "answer": "He is from Japan.|from Japan|Japan", "hint": "He is from ..."}, {"q": "When is his birthday?", "answer": "His birthday is in May.|in May|May"}]}, {"type": "memory", "title": "Lật thẻ", "items": [{"a": "guitar", "b": "đàn ghi-ta"}, {"a": "bed", "b": "giường"}, {"a": "lemonade", "b": "nước chanh"}, {"a": "campsite", "b": "khu cắm trại"}]}], "quiz": [{"q": "My sister can ___ the piano, but she can't play the guitar.", "options": ["play", "plays", "playing", "played"], "answer": 0, "speak": "My sister can play the piano."}, {"q": "A: ___  B: I was in Tokyo.", "options": ["Where are you from?", "Were you at the beach last summer?", "Where's your school?", "Where were you last summer?"], "answer": 3, "speak": "Where were you last summer?"}, {"q": "A: ___  B: There are three buildings.", "options": ["How many gardens are there at your school?", "Where's your school?", "How many buildings are there at your school?", "How many playgrounds are there at your school?"], "answer": 2}], "homework": {"write": "Viết 3 câu giới thiệu một người bạn: bạn ấy đến từ đâu, sinh nhật khi nào, bạn ấy có thể làm gì.", "speak": "Where were you last summer? I was in Tokyo."}};
 /* ---------- bài học và đề thi (cùng một kho, đề thi có kind:"exam") ---------- */
-function quizText(qs) {
-  return (qs || []).map(function (x) {
-    var o = (x.options || []).map(function (t, i) { return (i === (x.answer || 0) ? "*" : "") + t; }), a = x.audio || x.speak;
-    return [x.q].concat(o).join(" | ") + (a ? " @ " + a : "");
-  }).join("\n");
+function btn(t, f, cls) { return el("button", { type: "button", class: "btn sm " + (cls || "gh"), onclick: f }, [t]); }
+function ctrls(list, o, box) {
+  return el("div", { class: "ct" }, [
+    btn("↑", function () { var i = list.indexOf(o); if (i > 0) { box.insertBefore(o.row, list[i - 1].row); list.splice(i, 1); list.splice(i - 1, 0, o); } }),
+    btn("↓", function () { var i = list.indexOf(o); if (i < list.length - 1) { box.insertBefore(list[i + 1].row, o.row); list.splice(i, 1); list.splice(i + 1, 0, o); } }),
+    btn("✕", function () { o.row.remove(); list.splice(list.indexOf(o), 1); }, "rd")]);
 }
-function textQuiz(s) {
-  return lines(s).map(function (l) {
-    var at = l.split(" @ "), a = (at[1] || "").trim(), p = at[0].split("|").map(function (y) { return y.trim(); }), q = { q: p[0], options: [], answer: 0 };
-    p.slice(1).forEach(function (t, i) { if (t.charAt(0) === "*") { q.answer = i; t = t.slice(1).trim(); } q.options.push(t); });
-    if (a) { if (/^https?:/i.test(a)) { q.audio = a; q.speak = q.q; } else q.speak = a; }
-    return q;
-  });
+/* bảng nhập nhiều dòng: cols = [{k, l, t: text|area|lines|num|sel, o, w, m}] */
+function grid(cols, rows, addText) {
+  var box = el("div", {}), list = [];
+  function add(r) {
+    var o = { row: el("div", { class: "rw" }), ins: {} };
+    cols.forEach(function (c) {
+      var v = r[c.k]; if (c.t === "lines") v = (v || []).join("\n");
+      var inp = (c.t === "area" || c.t === "lines") ? el("textarea", { rows: "2" }) : c.t === "sel" ? el("select", {}, c.o.map(function (x) { return el("option", { value: x[0], text: x[1] }); })) : el("input", { type: c.t === "num" ? "number" : "text" });
+      inp.value = v == null ? (c.t === "sel" ? c.o[0][0] : "") : v; o.ins[c.k] = inp;
+      o.row.appendChild(el("div", { style: "flex:" + (c.w || 1) + " 1 " + (c.m || 110) + "px;min-width:0" }, [el("label", { text: c.l }), inp]));
+    });
+    o.row.appendChild(ctrls(list, o, box)); box.appendChild(o.row); list.push(o);
+  }
+  rows.forEach(add);
+  return { node: el("div", {}, [box, el("div", { style: "margin-top:8px" }, [btn("+ " + (addText || "Thêm dòng"), function () { add({}); }, "gh")])]),
+    get: function () {
+      return list.map(function (o) { var r = {}; cols.forEach(function (c) { var v = o.ins[c.k].value; if (c.t === "lines") v = lines(v); else if (c.t === "num") v = v === "" ? "" : +v; else v = String(v).trim(); if (v !== "" && !(Array.isArray(v) && !v.length)) r[c.k] = v; }); return r; })
+        .filter(function (r) { return r[cols[0].k] !== undefined; });
+    } };
 }
+var QC = [{ k: "q", l: "Câu hỏi", w: 3, m: 180 }, { k: "o1", l: "A" }, { k: "o2", l: "B" }, { k: "o3", l: "C" }, { k: "o4", l: "D" },
+  { k: "ans", l: "Đáp án đúng", t: "sel", o: [["1", "A"], ["2", "B"], ["3", "C"], ["4", "D"]], m: 80 }, { k: "speak", l: "Nghe: chữ tiếng Anh (máy đọc) hoặc link mp3", w: 2, m: 160 }, { k: "img", l: "Link hình", m: 120 }];
+function quizRows(qs) { return (qs || []).map(function (x) { var o = x.options || [], r = { q: x.q, o1: o[0], o2: o[1], o3: o[2], o4: o[3], ans: String((x.answer || 0) + 1), speak: x.audio || x.speak || "", img: x.img || "" }; return r; }); }
+function rowsQuiz(rs) {
+  return rs.map(function (r) { var q = { q: r.q, options: [r.o1, r.o2, r.o3, r.o4].filter(function (x) { return x; }), answer: (+r.ans || 1) - 1 };
+    if (r.speak) { if (/^https?:/i.test(r.speak)) { q.audio = r.speak; q.speak = r.q; } else q.speak = r.speak; } if (r.img) q.img = r.img; return q; });
+}
+var PAIR = [{ k: "a", l: "Tiếng Anh" }, { k: "b", l: "Nghĩa tiếng Việt (hoặc emoji)" }];
+var GC = {
+  match: { n: "🔗 Nối cặp", c: PAIR }, memory: { n: "🃏 Lật thẻ", c: PAIR }, quiz: { n: "❓ Trắc nghiệm", c: QC },
+  yesno: { n: "👍 Đúng / Sai", c: [{ k: "q", l: "Câu (học viên chọn Yes hay No)", w: 3, m: 180 }, { k: "answer", l: "Đáp án", t: "sel", o: [["yes", "Yes"], ["no", "No"]], m: 80 }, { k: "img", l: "Link hình" }, { k: "speak", l: "Máy đọc" }] },
+  fill: { n: "✏️ Điền từ thiếu", c: [{ k: "q", l: "Câu, gõ ___ ở chỗ trống", w: 3, m: 180 }, { k: "answer", l: "Đáp án (nhiều đáp án ngăn bằng |)" }, { k: "hint", l: "Gợi ý" }] },
+  order: { n: "🔀 Sắp xếp câu", c: [{ k: "answer", l: "Câu đúng (máy tự xáo từ)", w: 3, m: 180 }, { k: "q", l: "Yêu cầu (tuỳ chọn)" }, { k: "speak", l: "Máy đọc" }] },
+  type: { n: "⌨️ Gõ nguyên câu", c: [{ k: "q", l: "Câu hỏi", w: 3, m: 180 }, { k: "answer", l: "Đáp án (nhiều đáp án ngăn bằng |)", w: 2 }, { k: "hint", l: "Gợi ý" }] }
+};
+function gamesEditor(games) {
+  var box = el("div", {}), list = [];
+  function add(g) {
+    var o = { row: el("div", { class: "gc" }) }, type = el("select", {}, Object.keys(GC).map(function (k) { return el("option", { value: k, text: GC[k].n }); })), title = el("input", { placeholder: "Tên trò chơi, ví dụ: Nối từ" }), holder = el("div", {});
+    type.value = g.type || "match"; title.value = g.title || "";
+    function build(rows) { holder.textContent = ""; o.gr = grid(GC[type.value].c, rows, "Thêm câu"); holder.appendChild(o.gr.node); }
+    build(g.type === "quiz" ? quizRows(g.items) : (g.items || []));
+    type.addEventListener("change", function () { build(o.gr.get()); });
+    o.get = function () { var it = o.gr.get(); return { type: type.value, title: title.value.trim(), items: type.value === "quiz" ? rowsQuiz(it) : it }; };
+    o.row.appendChild(el("div", { class: "row" }, [el("div", { style: "width:170px" }, [type]), el("div", { class: "sp", style: "min-width:140px" }, [title]), ctrls(list, o, box)])); o.row.appendChild(holder);
+    box.appendChild(o.row); list.push(o);
+  }
+  games.forEach(add);
+  return { node: el("div", {}, [box, el("div", { style: "margin-top:10px" }, [btn("+ Thêm trò chơi", function () { add({}); }, "gh")])]), get: function () { return list.map(function (o) { return o.get(); }).filter(function (x) { return x.items.length; }); } };
+}
+function sec(title, help) { return [el("div", { class: "sec" }, [el("h2", { text: title })]), help ? el("div", { class: "help", text: help }) : null]; }
 function viewLessons(exam) {
   loading();
   api("yle_lesson_all").then(function (r) {
     if (!r.ok) return failView(r);
     var ls = Object.keys(r.lessons).map(function (k) { return r.lessons[k]; }).filter(function (L) { return (L.kind === "exam") === !!exam; }).sort(function (a, b) { return (a.week - b.week) || ((a.day || 0) - (b.day || 0)); });
-    var list = el("div", { class: "card" }, [el("div", { class: "row" }, [el("h2", { text: (exam ? "Đề thi (" : "Bài học (") + ls.length + ")", style: "margin:0" }), el("span", { class: "sp" }), el("button", { class: "btn", onclick: function () { editLesson(null, r.ver, exam); } }, [exam ? "+ Đề mới" : "+ Bài mới"])])]);
+    var list = el("div", { class: "card" }, [el("div", { class: "row" }, [el("h2", { text: (exam ? "Đề thi (" : "Bài học (") + ls.length + ")", style: "margin:0" }), el("span", { class: "sp" }), exam ? null : el("button", { class: "btn gh", onclick: function () { if (confirm("Nạp bài mẫu (mã mau1) vào danh sách bài học? Cô sửa hoặc xoá được sau.")) api("yle_lesson_save", { id: "mau1", data: SAMPLE, base: r.ver }).then(function (x) { if (x.ok) viewLessons(false); else alert(x.error); }); } }, ["Nạp bài mẫu"]), el("button", { class: "btn", onclick: function () { editLesson(null, r.ver, exam); } }, [exam ? "+ Đề mới" : "+ Bài mới"])])]);
     ls.forEach(function (L) {
       list.appendChild(el("div", { class: "it" }, [el("div", { class: "t" }, [el("b", { text: L.title }), el("div", { class: "mute", text: (L.level || "mọi cấp") + " · Tuần " + L.week + (L.day ? " · Ngày " + L.day : "") + " · mã " + L.id })]),
         el("button", { class: "btn gh sm", onclick: function () { editLesson(L, r.ver, exam); } }, ["Sửa"]),
@@ -149,49 +198,51 @@ function viewLessons(exam) {
 }
 function editLesson(L, ver, exam) {
   var isNew = !L; L = L || { week: 1, day: 1, level: "Starters" };
-  var back = function () { viewLessons(exam); };
-  var t = L.teach || {}, m = L.method || {}, hw = L.homework || {}, vd = L.video || {};
-  var rest = {}; ["grammar", "slides", "activities", "games"].forEach(function (k) { var v = k === "grammar" ? t.grammar : L[k]; if (v && v.length) rest[k] = v; });
-  if (m.steps && m.steps.length) rest.steps = m.steps; if (m.materials && m.materials.length) rest.materials = m.materials;
+  var back = function () { viewLessons(exam); }, t = L.teach || {}, m = L.method || {}, hw = L.homework || {}, vd = L.video || {}, st = el("div", { role: "status" });
   var F = {
     id: el("input", { value: L.id || (exam ? "de" + Date.now().toString(36) : ""), placeholder: "vd: w1d1", disabled: !isNew }), title: el("input", { value: L.title || "" }),
     week: el("input", { type: "number", min: "1", value: L.week || 1 }), day: el("input", { type: "number", min: "1", value: L.day || 1 }),
     level: el("select", {}, LEVELS.map(function (x) { return el("option", { value: x, text: x }); })),
-    obj: el("textarea", { value: (L.objectives || []).join("\n") }), content: el("textarea", { value: t.content || "" }),
-    vocab: el("textarea", { class: "code", value: (t.vocab || []).map(function (v) { return [v.en, v.vi, v.ipa || "", v.img || ""].join(" | "); }).join("\n") }),
-    quiz: el("textarea", { class: "code", style: "min-height:240px", value: quizText(L.quiz) }),
-    vurl: el("input", { value: vd.url || "", placeholder: "https://youtu.be/..." }), vstart: el("input", { type: "number", min: "0", value: vd.start || 0 }), vend: el("input", { type: "number", min: "0", value: vd.end || 0 }),
-    write: el("textarea", { value: hw.write || "" }), speak: el("input", { value: hw.speak || "" }), notes: el("textarea", { value: m.teacherNotes || "" }),
-    rest: el("textarea", { class: "code", value: Object.keys(rest).length ? JSON.stringify(rest, null, 2) : "" })
+    obj: el("textarea", { value: (L.objectives || []).join("\n") }), content: el("textarea", { style: "min-height:110px", value: t.content || "" }),
+    vurl: el("input", { value: vd.url || "", placeholder: "https://youtu.be/... hoặc link .mp4" }), vstart: el("input", { type: "number", min: "0", value: vd.start || 0 }), vend: el("input", { type: "number", min: "0", value: vd.end || 0 }),
+    write: el("textarea", { value: hw.write || "" }), speak: el("input", { value: hw.speak || "" }), notes: el("textarea", { value: m.teacherNotes || "" })
   };
   F.level.value = L.level || "Starters";
-  var st = el("div", { role: "status" });
+  var G = {
+    slides: grid([{ k: "title", l: "Tiêu đề slide", w: 2, m: 150 }, { k: "body", l: "Nội dung (xuống dòng được)", t: "area", w: 3, m: 180 }, { k: "image", l: "Link hình" }, { k: "speak", l: "Máy đọc (chữ tiếng Anh)", w: 2 }, { k: "audio", l: "Hoặc link mp3" }, { k: "video", l: "Video của slide (YouTube/mp4)" }], L.slides || [], "Thêm slide"),
+    vocab: grid([{ k: "en", l: "Tiếng Anh", w: 2 }, { k: "vi", l: "Tiếng Việt", w: 2 }, { k: "ipa", l: "Phiên âm" }, { k: "emoji", l: "Emoji", m: 60 }, { k: "img", l: "Link hình" }, { k: "audio", l: "Link mp3 (tuỳ chọn)" }], t.vocab || [], "Thêm từ"),
+    gram: grid([{ k: "rule", l: "Mẫu câu", w: 2, m: 180 }, { k: "examples", l: "Ví dụ (mỗi dòng một câu)", t: "lines", w: 3, m: 180 }], t.grammar || [], "Thêm mẫu câu"),
+    acts: grid([{ k: "type", l: "Dạng", t: "sel", o: [["pair", "Làm cặp"], ["group", "Làm nhóm"], ["song", "Hát"], ["craft", "Thủ công"], ["role-play", "Đóng vai"]], m: 90 }, { k: "name", l: "Tên hoạt động", w: 2 }, { k: "instructions", l: "Cách làm", t: "area", w: 3, m: 180 }, { k: "minutes", l: "Phút", t: "num", m: 60 }], L.activities || [], "Thêm hoạt động"),
+    games: gamesEditor(L.games || []), quiz: grid(QC, quizRows(L.quiz), "Thêm câu hỏi")
+  };
   function save() {
-    var d = JSON.parse(JSON.stringify(L)), x = {};
-    if (F.rest.value.trim()) { try { x = JSON.parse(F.rest.value); } catch (e) { return msg(st, "Phần nâng cao (JSON) bị sai cú pháp: " + e.message); } }
     var id = isNew ? F.id.value.trim() : L.id;
     if (!id) return msg(st, "Cần nhập mã bài (vd: w1d1)."); if (!F.title.value.trim()) return msg(st, "Cần nhập tiêu đề.");
-    d.title = F.title.value.trim(); d.week = +F.week.value || 1; d.day = +F.day.value || 1; d.level = F.level.value; d.objectives = lines(F.obj.value);
-    d.teach = Object.assign({}, t, { content: F.content.value, vocab: lines(F.vocab.value).map(function (s) { var p = s.split("|").map(function (y) { return y.trim(); }); return { en: p[0], vi: p[1] || "", ipa: p[2] || "", img: p[3] || "" }; }) });
-    if (x.grammar) d.teach.grammar = x.grammar; else delete d.teach.grammar;
-    d.method = Object.assign({}, m, { teacherNotes: F.notes.value, steps: x.steps || [], materials: x.materials || [] });
-    ["slides", "activities", "games"].forEach(function (k) { if (x[k]) d[k] = x[k]; else delete d[k]; });
-    d.quiz = textQuiz(F.quiz.value); if (exam) d.kind = "exam";
-    d.video = F.vurl.value.trim() ? { url: F.vurl.value.trim(), title: d.title, start: +F.vstart.value || 0, end: +F.vend.value || 0 } : undefined;
-    d.homework = (F.write.value.trim() || F.speak.value.trim()) ? { write: F.write.value.trim(), speak: F.speak.value.trim() } : undefined;
+    var d = JSON.parse(JSON.stringify(L)); d.title = F.title.value.trim(); d.week = +F.week.value || 1; d.day = +F.day.value || 1; d.level = F.level.value;
+    d.quiz = rowsQuiz(G.quiz.get()); if (!d.quiz.length) delete d.quiz;
+    d.method = Object.assign({}, m, { teacherNotes: F.notes.value });
+    if (exam) { d.kind = "exam"; d.teach = Object.assign({}, t, { content: F.content.value }); }
+    else {
+      d.objectives = lines(F.obj.value); d.teach = Object.assign({}, t, { content: F.content.value, vocab: G.vocab.get(), grammar: G.gram.get() });
+      ["vocab", "grammar"].forEach(function (k) { if (!d.teach[k].length) delete d.teach[k]; });
+      [["slides", G.slides.get()], ["activities", G.acts.get()], ["games", G.games.get()]].forEach(function (x) { if (x[1].length) d[x[0]] = x[1]; else delete d[x[0]]; });
+      d.video = F.vurl.value.trim() ? { url: F.vurl.value.trim(), title: d.title, start: +F.vstart.value || 0, end: +F.vend.value || 0 } : undefined;
+      d.homework = (F.write.value.trim() || F.speak.value.trim()) ? { write: F.write.value.trim(), speak: F.speak.value.trim() } : undefined;
+    }
     api("yle_lesson_save", { id: id, data: d, base: ver }).then(function (r) { if (r.ok) back(); else msg(st, r.error); });
   }
-  var QH = "Mỗi dòng một câu:  Câu hỏi | đáp án 1 | *đáp án ĐÚNG (gõ dấu * trước) | đáp án 3 @ audio hoặc câu cho AI đọc (tuỳ chọn)";
-  var QX = "Ví dụ:  What's your name? | I'm ten | *My name's Lan | Yes, I am @ https://.../cau1.mp3   (sau dấu @: link mp3, hoặc chữ tiếng Anh để máy đọc)";
-  var head = [el("h2", { text: (isNew ? "Tạo " : "Sửa ") + (exam ? "đề thi" : "bài học") }),
-    el("div", { class: "g2" }, exam ? [field("Tuần mở", F.week), field("Ngày", F.day), field("Cấp độ", F.level)] : [field("Mã bài", F.id), field("Tuần", F.week), field("Ngày", F.day), field("Cấp độ", F.level)]), field("Tên " + (exam ? "đề" : "bài") + " (tiêu đề)", F.title)];
-  var mid = exam ? [field("Hướng dẫn làm bài (hiện đầu đề)", F.content), field("Các câu hỏi trắc nghiệm. " + QH, F.quiz), el("div", { class: "mute", text: QX }), field("Ghi chú riêng của cô (học viên không thấy)", F.notes)] :
-    [field("Mục tiêu (mỗi dòng một ý)", F.obj), field("Nội dung bài giảng", F.content), field("Từ vựng (mỗi dòng: English | Tiếng Việt | phiên âm | link hình)", F.vocab),
-     field("Bài kiểm tra cuối bài. " + QH, F.quiz), el("div", { class: "mute", text: QX }),
-     el("div", { class: "g2" }, [field("Video (link)", F.vurl), field("Bắt đầu (giây)", F.vstart), field("Kết thúc (giây)", F.vend)]),
-     field("Bài về nhà: đề bài viết", F.write), field("Bài về nhà: câu em đọc to rồi ghi âm", F.speak), field("Ghi chú riêng của cô (học viên không thấy)", F.notes),
-     field("Nâng cao (JSON): grammar, steps, materials, slides, activities, games", F.rest)];
-  mount(el("div", {}, [el("div", { class: "card" }, head.concat(mid, [el("div", { class: "row", style: "margin-top:14px" }, [el("button", { class: "btn", onclick: save }, ["Lưu"]), el("button", { class: "btn gh", onclick: back }, ["Huỷ"])]), st]))]));
+  var top = [el("h2", { text: (isNew ? "Tạo " : "Sửa ") + (exam ? "đề thi" : "bài học") }), el("div", { class: "g2" }, exam ? [field("Tuần mở", F.week), field("Ngày", F.day), field("Cấp độ", F.level)] : [field("Mã bài", F.id), field("Tuần", F.week), field("Ngày", F.day), field("Cấp độ", F.level)]), field("Tên " + (exam ? "đề" : "bài"), F.title)];
+  var body = exam ? [].concat(sec("📖 Hướng dẫn làm bài"), [field("Hiện ở đầu đề", F.content)], sec("✅ Câu hỏi của đề", "Mỗi dòng là một câu trắc nghiệm. Ô \"Nghe\": gõ chữ tiếng Anh để máy đọc, hoặc dán link mp3."), [G.quiz.node]) :
+    [].concat(
+      sec("📖 Nội dung bài học", "Học viên thấy ở tab \"Nội dung bài học\": mục tiêu, bài giảng, các slide, rồi danh sách từ vựng và mẫu câu."),
+      [field("Mục tiêu (mỗi dòng một ý)", F.obj), field("Bài giảng (chữ)", F.content), el("label", { text: "Slide (gắn được video hoặc âm thanh cho từng slide)" }), G.slides.node, el("label", { text: "Từ vựng" }), G.vocab.node, el("label", { text: "Mẫu câu" }), G.gram.node],
+      sec("🎯 Rèn luyện", "Thẻ từ (flashcard) tự được tạo từ Từ vựng và Mẫu câu ở trên, cô không phải soạn lại. Ở đây cô chỉ nhập các hoạt động làm cùng cô và các bạn trên lớp."), [G.acts.node],
+      sec("🎬 Video", "Một video riêng cho cả bài (tab Video)."), [el("div", { class: "g2" }, [field("Link video", F.vurl), field("Bắt đầu (giây)", F.vstart), field("Kết thúc (giây)", F.vend)])],
+      sec("🎮 Chơi", "Mỗi trò chơi gồm nhiều câu. Chọn dạng, đặt tên rồi nhập từng dòng."), [G.games.node],
+      sec("✅ Kiểm tra cuối bài", "Trắc nghiệm máy chấm điểm. Gõ chữ tiếng Anh vào ô \"Nghe\" để máy đọc câu hỏi, hoặc dán link mp3 có sẵn."), [G.quiz.node],
+      sec("✍️ Nộp bài", "Học viên viết bài hoặc ghi âm rồi nộp cho cô."), [field("Đề bài viết", F.write), field("Câu em đọc to rồi ghi âm", F.speak)]);
+  body = body.concat(sec("🔒 Ghi chú riêng"), [field("Chỉ cô thấy, học viên không thấy", F.notes), el("div", { class: "help", text: "Tab \"💬 Hỏi cô\" luôn có sẵn trong mọi bài. Cô trả lời ở tab Bài nộp." })]);
+  mount(el("div", {}, [el("div", { class: "card" }, top.concat(body, [el("div", { class: "row", style: "margin-top:18px" }, [el("button", { class: "btn", onclick: save }, ["Lưu"]), el("button", { class: "btn gh", onclick: back }, ["Huỷ"])]), st]))]));
 }
 
 /* ---------- bài nộp và điểm ---------- */
