@@ -180,6 +180,129 @@ function gamesEditor(games) {
   games.forEach(add);
   return { node: el("div", {}, [box, el("div", { style: "margin-top:10px" }, [btn("+ Thêm trò chơi", function () { add({}); }, "gh")])]), get: function () { return list.map(function (o) { return o.get(); }).filter(function (x) { return x.items.length; }); } };
 }
+
+function SU(u) { u = String(u || ""); return /^https:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u) ? u : ""; }
+function pickImg(cb) {
+  var f = el("input", { type: "file", accept: "image/*" });
+  f.onchange = function () { var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () {
+    var k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL("image/jpeg", 0.72)); }; im.src = r.result; }; if (f.files[0]) r.readAsDataURL(f.files[0]); };
+  f.click();
+}
+/* ---------- thiết kế slide kiểu PowerPoint / Canva ---------- */
+function slideDesigner(init) {
+  function tx(t, x, y, w, h, fs, b, al) { return { t: "text", x: x, y: y, w: w, h: h, text: t, fs: fs, bold: b ? 1 : 0, align: al || "left", color: "#1c1b3a" }; }
+  var TPL = {
+    "Tiêu đề lớn": function () { return [tx("Tiêu đề bài", 5, 30, 90, 24, 9, 1, "center"), tx("Phụ đề", 5, 58, 90, 14, 4, 0, "center")]; },
+    "Tiêu đề + ý chính": function () { return [tx("Tiêu đề", 5, 6, 90, 16, 6, 1), tx("• Ý 1\n• Ý 2\n• Ý 3", 5, 26, 90, 60, 4.2, 0)]; },
+    "Hình + chữ": function () { return [tx("Tiêu đề", 5, 6, 90, 14, 6, 1), { t: "img", x: 5, y: 24, w: 42, h: 66, src: "" }, tx("Nội dung", 52, 24, 43, 66, 4, 0)]; },
+    "Thẻ từ vựng": function () { return [tx("🍋", 30, 6, 40, 42, 20, 0, "center"), tx("lemonade", 5, 52, 90, 18, 8, 1, "center"), tx("nước chanh", 5, 72, 90, 12, 4.5, 0, "center")]; },
+    "Slide trống": function () { return []; }
+  };
+  function conv(s) {
+    if (s.els) return JSON.parse(JSON.stringify(s));
+    var es = [], im = SU(s.image);
+    if (s.title) es.push(tx(s.title, 5, 6, 90, 16, 6, 1, "center"));
+    if (im) es.push({ t: "img", x: 30, y: 24, w: 40, h: 38, src: im });
+    if (s.body) es.push(tx(s.body, 5, im ? 64 : 28, 90, im ? 30 : 60, 3.8, 0, "center"));
+    return { els: es, speak: s.speak || "", audio: s.audio || "", video: s.video || "" };
+  }
+  var slides = (init || []).map(conv), cur = 0, sel = -1, root = el("div", {});
+  var strip = el("div", { style: "display:flex;flex-direction:column;gap:8px;width:136px;flex:none;max-height:560px;overflow:auto" }), cvHost = el("div", {}), props = el("div", {});
+  function S0() { return slides[cur]; }
+  function drawStrip() {
+    strip.textContent = "";
+    slides.forEach(function (s, i) {
+      var b = slideBox(s, SU); b.style.borderColor = i === cur ? "#3f5de0" : "#dbe4ff"; b.style.cursor = "pointer";
+      b.addEventListener("click", function () { cur = i; sel = -1; all(); });
+      strip.appendChild(el("div", {}, [el("div", { class: "mute", text: "Slide " + (i + 1), style: "font-size:12px" }), b]));
+    });
+  }
+  function drawCanvas() {
+    cvHost.textContent = "";
+    if (!slides.length) { cvHost.appendChild(el("div", { class: "help", text: "Chưa có slide. Bấm \"+ Slide\" và chọn một mẫu." })); return; }
+    var s = S0(), cv = slideBox(s, SU); cv.style.touchAction = "none";
+    cv.addEventListener("pointerdown", function (ev) { if (ev.target === cv) { sel = -1; drawCanvas(); drawProps(); } });
+    Array.prototype.forEach.call(cv.children, function (node, i) {
+      var e = s.els[i]; node.style.cursor = "move"; node.style.touchAction = "none";
+      if (i === sel) {
+        node.style.outline = "2px solid #3f5de0"; node.style.zIndex = 5;
+        var hd = el("div", { style: "position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border-radius:50%;background:#3f5de0;border:2px solid #fff;cursor:nwse-resize;touch-action:none" }); node.appendChild(hd);
+        hd.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); ev.preventDefault(); drag(hd, ev, e, node, cv, true); });
+      }
+      node.addEventListener("pointerdown", function (ev) {
+        if (ev.target !== node && ev.target.tagName !== "IMG") return; ev.preventDefault();
+        if (sel !== i) { sel = i; drawCanvas(); drawProps(); var n2 = cvHost.firstChild.children[i]; drag(n2, ev, e, n2, cvHost.firstChild, false); } else drag(node, ev, e, node, cv, false);
+      });
+    });
+    cvHost.appendChild(cv);
+  }
+  function drag(cap, ev, e, node, cv, resize) {
+    var r = cv.getBoundingClientRect(), sx = ev.clientX, sy = ev.clientY, o = { x: e.x, y: e.y, w: e.w, h: e.h };
+    try { cap.setPointerCapture(ev.pointerId); } catch (x) {}
+    function mv(m) {
+      var dx = (m.clientX - sx) / r.width * 100, dy = (m.clientY - sy) / r.height * 100;
+      if (resize) { e.w = Math.max(4, Math.min(100 - e.x, o.w + dx)); e.h = Math.max(4, Math.min(100 - e.y, o.h + dy)); node.style.width = e.w + "%"; node.style.height = e.h + "%"; }
+      else { e.x = Math.max(0, Math.min(100 - e.w, o.x + dx)); e.y = Math.max(0, Math.min(100 - e.h, o.y + dy)); node.style.left = e.x + "%"; node.style.top = e.y + "%"; }
+    }
+    function up() { cap.removeEventListener("pointermove", mv); cap.removeEventListener("pointerup", up); cap.removeEventListener("pointercancel", up); drawStrip(); }
+    cap.addEventListener("pointermove", mv); cap.addEventListener("pointerup", up); cap.addEventListener("pointercancel", up);
+  }
+  function inp(label, type, val, fn, extra) { var i = el("input", Object.assign({ type: type, style: type === "color" ? "width:64px;height:40px;padding:2px" : type === "checkbox" ? "width:24px;height:24px;margin-top:8px" : type === "range" ? "padding:0;margin-top:8px" : "" }, extra || {})); i.value = val; i.addEventListener("input", function () { fn(i.type === "checkbox" ? i.checked : i.value); drawCanvas(); drawStrip(); }); if (type === "checkbox") i.checked = !!val; return el("div", { style: "min-width:110px;flex:1" }, [el("label", { text: label }), i]); }
+  function drawProps() {
+    props.textContent = ""; if (!slides.length) return; var s = S0(), e = sel >= 0 ? s.els[sel] : null, k = [];
+    if (e) {
+      var tl = e.t === "img" ? "Hình" : e.t === "box" ? "Khối màu" : "Chữ"; k.push(el("div", { class: "mute", text: "Đang chọn: " + tl + " (kéo để di chuyển, kéo chấm xanh ở góc để đổi kích thước)", style: "width:100%" }));
+      if (e.t === "text") {
+        var ta = el("textarea", { style: "min-height:70px" }); ta.value = e.text || ""; ta.addEventListener("input", function () { e.text = ta.value; drawCanvas(); drawStrip(); });
+        k.push(el("div", { style: "width:100%" }, [el("label", { text: "Chữ trong ô (chèn emoji được)" }), ta]));
+        k.push(inp("Cỡ chữ", "range", e.fs || 5, function (v) { e.fs = +v; }, { min: "1.5", max: "24", step: "0.5" }), inp("Màu chữ", "color", CL(e.color, "#1c1b3a"), function (v) { e.color = v; }), inp("In đậm", "checkbox", e.bold, function (v) { e.bold = v ? 1 : 0; }));
+        var al = el("select", {}, [["left", "Trái"], ["center", "Giữa"], ["right", "Phải"]].map(function (x) { return el("option", { value: x[0], text: x[1] }); })); al.value = e.align || "left"; al.addEventListener("change", function () { e.align = al.value; drawCanvas(); drawStrip(); });
+        k.push(el("div", { style: "min-width:90px" }, [el("label", { text: "Căn lề" }), al]));
+      } else if (e.t === "img") {
+        var u = el("input", { placeholder: "Dán link hình (https://...)" }); u.value = /^data:/.test(e.src || "") ? "" : (e.src || ""); u.addEventListener("input", function () { e.src = u.value.trim(); drawCanvas(); drawStrip(); });
+        k.push(el("div", { style: "flex:2;min-width:200px" }, [el("label", { text: "Link hình" }), u]), el("div", {}, [el("label", { text: "Hoặc" }), btn("Tải hình từ máy", function () { pickImg(function (d) { e.src = d; drawCanvas(); drawStrip(); drawProps(); }); }, "gh")]));
+      } else k.push(inp("Màu khối", "color", CL(e.bg, "#dbe4ff"), function (v) { e.bg = v; }));
+      k.push(el("div", { class: "ct", style: "align-self:flex-end" }, [btn("Lên trên", function () { if (sel < s.els.length - 1) { s.els.splice(sel + 1, 0, s.els.splice(sel, 1)[0]); sel++; all(); } }), btn("Xuống dưới", function () { if (sel > 0) { s.els.splice(sel - 1, 0, s.els.splice(sel, 1)[0]); sel--; all(); } }), btn("Xoá đối tượng", function () { s.els.splice(sel, 1); sel = -1; all(); }, "rd")]));
+      props.appendChild(el("div", { class: "rw" }, k));
+    }
+    props.appendChild(el("div", { class: "rw" }, [el("div", { class: "mute", text: "Cả slide", style: "width:100%;font-weight:700" }),
+      inp("Màu nền", "color", CL(s.bg, "#ffffff"), function (v) { s.bg = v; }),
+      inp("Máy đọc (chữ tiếng Anh)", "text", s.speak || "", function (v) { s.speak = v; }, { placeholder: "Câu cho nút 🔊" }),
+      inp("Hoặc link mp3", "text", s.audio || "", function (v) { s.audio = v; }),
+      inp("Video của slide (YouTube/mp4)", "text", s.video || "", function (v) { s.video = v; })]));
+  }
+  function all() { drawStrip(); drawCanvas(); drawProps(); }
+  function addEl(o) { if (!slides.length) return; S0().els.push(o); sel = S0().els.length - 1; all(); }
+  var tpl = el("select", {}, [el("option", { value: "", text: "+ Slide (chọn mẫu)" })].concat(Object.keys(TPL).map(function (n) { return el("option", { value: n, text: n }); })));
+  tpl.addEventListener("change", function () { if (!tpl.value) return; slides.splice(cur + (slides.length ? 1 : 0), 0, { els: TPL[tpl.value]() }); cur = slides.length > 1 ? cur + 1 : 0; sel = -1; tpl.value = ""; all(); });
+  var bar = el("div", { class: "row", style: "margin-bottom:10px" }, [el("div", { style: "width:190px" }, [tpl]),
+    btn("+ Chữ", function () { addEl(tx("Nhập chữ", 20, 40, 60, 14, 5, 0, "center")); }), btn("+ Hình", function () { addEl({ t: "img", x: 30, y: 25, w: 40, h: 45, src: "" }); }),
+    btn("+ Khối màu", function () { addEl({ t: "box", x: 10, y: 10, w: 30, h: 20, bg: "#dbe4ff" }); }), btn("+ Emoji", function () { addEl(tx("⭐", 40, 30, 20, 30, 14, 0, "center")); }),
+    el("span", { class: "sp" }),
+    btn("Nhân đôi slide", function () { if (slides.length) { slides.splice(cur + 1, 0, JSON.parse(JSON.stringify(S0()))); cur++; sel = -1; all(); } }),
+    btn("Slide ↑", function () { if (cur > 0) { slides.splice(cur - 1, 0, slides.splice(cur, 1)[0]); cur--; all(); } }), btn("Slide ↓", function () { if (cur < slides.length - 1) { slides.splice(cur + 1, 0, slides.splice(cur, 1)[0]); cur++; all(); } }),
+    btn("Xoá slide", function () { if (slides.length && confirm("Xoá slide này?")) { slides.splice(cur, 1); cur = Math.max(0, cur - 1); sel = -1; all(); } }, "rd")]);
+  root.appendChild(bar); root.appendChild(el("div", { style: "display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start" }, [strip, el("div", { style: "flex:1;min-width:280px" }, [cvHost, props])])); all();
+  return { node: root, get: function () {
+    return slides.map(function (s) { var f = s.els.filter(function (e) { return e.t !== "text" || String(e.text || "").trim(); }).filter(function (e) { return e.t !== "img" || e.src; });
+      var first = f.filter(function (e) { return e.t === "text"; })[0], o = { title: first ? String(first.text).split("\n")[0].slice(0, 40) : "", els: f };
+      ["bg", "speak", "audio", "video"].forEach(function (k) { if (s[k]) o[k] = s[k]; }); return o; });
+  } };
+}
+function N(v, d) { v = Number(v); return isFinite(v) ? v : d; }
+function CL(v, d) { return /^#[0-9a-fA-F]{3,8}$/.test(v || "") ? v : d; }
+function elNode(e, su) {
+  var d = document.createElement("div"), st = "position:absolute;left:" + N(e.x, 0) + "%;top:" + N(e.y, 0) + "%;width:" + N(e.w, 20) + "%;height:" + N(e.h, 10) + "%;";
+  if (e.t === "img") { var u = su(e.src); if (u) { var im = document.createElement("img"); im.src = u; im.alt = ""; im.style.cssText = "width:100%;height:100%;object-fit:contain;pointer-events:none;display:block"; d.appendChild(im); } else st += "background:#e8edff;"; }
+  else if (e.t === "box") st += "background:" + CL(e.bg, "#dbe4ff") + ";border-radius:1.5cqw;";
+  else { st += "font-size:" + N(e.fs, 5) + "cqw;line-height:1.25;color:" + CL(e.color, "#1c1b3a") + ";font-weight:" + (e.bold ? 800 : 500) + ";text-align:" + (["left", "center", "right"].indexOf(e.align) >= 0 ? e.align : "left") + ";white-space:pre-wrap;overflow-wrap:anywhere;"; d.textContent = e.text || ""; }
+  d.style.cssText = st; return d;
+}
+function slideBox(s, su) {
+  var c = document.createElement("div"); c.style.cssText = "position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;border-radius:12px;border:2px solid #dbe4ff;background:" + CL(s.bg, "#ffffff");
+  (s.els || []).forEach(function (e) { c.appendChild(elNode(e, su)); }); return c;
+}
 function sec(title, help) { return [el("div", { class: "sec" }, [el("h2", { text: title })]), help ? el("div", { class: "help", text: help }) : null]; }
 function viewLessons(exam) {
   loading();
@@ -209,7 +332,7 @@ function editLesson(L, ver, exam) {
   };
   F.level.value = L.level || "Starters";
   var G = {
-    slides: grid([{ k: "title", l: "Tiêu đề slide", w: 2, m: 150 }, { k: "body", l: "Nội dung (xuống dòng được)", t: "area", w: 3, m: 180 }, { k: "image", l: "Link hình" }, { k: "speak", l: "Máy đọc (chữ tiếng Anh)", w: 2 }, { k: "audio", l: "Hoặc link mp3" }, { k: "video", l: "Video của slide (YouTube/mp4)" }], L.slides || [], "Thêm slide"),
+    slides: slideDesigner(L.slides || []),
     vocab: grid([{ k: "en", l: "Tiếng Anh", w: 2 }, { k: "vi", l: "Tiếng Việt", w: 2 }, { k: "ipa", l: "Phiên âm" }, { k: "emoji", l: "Emoji", m: 60 }, { k: "img", l: "Link hình" }, { k: "audio", l: "Link mp3 (tuỳ chọn)" }], t.vocab || [], "Thêm từ"),
     gram: grid([{ k: "rule", l: "Mẫu câu", w: 2, m: 180 }, { k: "examples", l: "Ví dụ (mỗi dòng một câu)", t: "lines", w: 3, m: 180 }], t.grammar || [], "Thêm mẫu câu"),
     acts: grid([{ k: "type", l: "Dạng", t: "sel", o: [["pair", "Làm cặp"], ["group", "Làm nhóm"], ["song", "Hát"], ["craft", "Thủ công"], ["role-play", "Đóng vai"]], m: 90 }, { k: "name", l: "Tên hoạt động", w: 2 }, { k: "instructions", l: "Cách làm", t: "area", w: 3, m: 180 }, { k: "minutes", l: "Phút", t: "num", m: 60 }], L.activities || [], "Thêm hoạt động"),
@@ -229,13 +352,14 @@ function editLesson(L, ver, exam) {
       d.video = F.vurl.value.trim() ? { url: F.vurl.value.trim(), title: d.title, start: +F.vstart.value || 0, end: +F.vend.value || 0 } : undefined;
       d.homework = (F.write.value.trim() || F.speak.value.trim()) ? { write: F.write.value.trim(), speak: F.speak.value.trim() } : undefined;
     }
+    if (JSON.stringify(d).length > 380000) return msg(st, "Bài quá nặng (thường do hình tải từ máy). Cô bớt hình hoặc dùng link hình thay vì tải từ máy.");
     api("yle_lesson_save", { id: id, data: d, base: ver }).then(function (r) { if (r.ok) back(); else msg(st, r.error); });
   }
   var top = [el("h2", { text: (isNew ? "Tạo " : "Sửa ") + (exam ? "đề thi" : "bài học") }), el("div", { class: "g2" }, exam ? [field("Tuần mở", F.week), field("Ngày", F.day), field("Cấp độ", F.level)] : [field("Mã bài", F.id), field("Tuần", F.week), field("Ngày", F.day), field("Cấp độ", F.level)]), field("Tên " + (exam ? "đề" : "bài"), F.title)];
   var body = exam ? [].concat(sec("📖 Hướng dẫn làm bài"), [field("Hiện ở đầu đề", F.content)], sec("✅ Câu hỏi của đề", "Mỗi dòng là một câu trắc nghiệm. Ô \"Nghe\": gõ chữ tiếng Anh để máy đọc, hoặc dán link mp3."), [G.quiz.node]) :
     [].concat(
       sec("📖 Nội dung bài học", "Học viên thấy ở tab \"Nội dung bài học\": mục tiêu, bài giảng, các slide, rồi danh sách từ vựng và mẫu câu."),
-      [field("Mục tiêu (mỗi dòng một ý)", F.obj), field("Bài giảng (chữ)", F.content), el("label", { text: "Slide (gắn được video hoặc âm thanh cho từng slide)" }), G.slides.node, el("label", { text: "Từ vựng" }), G.vocab.node, el("label", { text: "Mẫu câu" }), G.gram.node],
+      [field("Mục tiêu (mỗi dòng một ý)", F.obj), field("Bài giảng (chữ)", F.content), el("label", { text: "Slide (thiết kế như PowerPoint / Canva)" }), G.slides.node, el("label", { text: "Từ vựng" }), G.vocab.node, el("label", { text: "Mẫu câu" }), G.gram.node],
       sec("🎯 Rèn luyện", "Thẻ từ (flashcard) tự được tạo từ Từ vựng và Mẫu câu ở trên, cô không phải soạn lại. Ở đây cô chỉ nhập các hoạt động làm cùng cô và các bạn trên lớp."), [G.acts.node],
       sec("🎬 Video", "Một video riêng cho cả bài (tab Video)."), [el("div", { class: "g2" }, [field("Link video", F.vurl), field("Bắt đầu (giây)", F.vstart), field("Kết thúc (giây)", F.vend)])],
       sec("🎮 Chơi", "Mỗi trò chơi gồm nhiều câu. Chọn dạng, đặt tên rồi nhập từng dòng."), [G.games.node],
